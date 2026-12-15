@@ -4,190 +4,199 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FR3TL0G – Guitar Logbook</title>
-<meta name="description" content="FR3TL0G – a logbook for all your guitars: strings, setup, pickups, wiring photos and service history. Works offline, data stays on your device.">
-<meta name="theme-color" content="#0b0d10">
+<meta name="description" content="FR3TL0G – a logbook for all your guitars and your rig: strings, setup, pickups, wiring photos, amp settings, pedals and service history. Works offline, data stays on your device.">
+<meta name="theme-color" content="#0a0b0d">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-:root{
-  --glow:#2de2ff; --glow2:#9ff3ff; --warn:#ffb340; --due:#ff4d5e;
-  --ink:#e9eef2; --dim:#9aa6b0; --faint:#66717b;
-  --panel:#15181c; --plate:#0d0f12; --edge:#262b31;
-  --r:14px;
-}
+@font-face{font-family:"Barlow Condensed";src:url(fonts/BarlowCondensed-SemiBold.ttf) format("truetype");font-weight:600;font-display:swap}
+@font-face{font-family:"Barlow Condensed";src:url(fonts/BarlowCondensed-Bold.ttf) format("truetype");font-weight:700;font-display:swap}
+:root{--cy:#00d4ff;--pu:#c04dff;--yel:#ffd84a;--red:#ff5a4a;--grn:#86e08a;--txt:#e9eef0;--dim:#8a929c;--card:#16181e;--ink:#0a0b0d;--gap:#111317}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%}
-body{
-  color:var(--ink);font:500 16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  background-color:#121417;
-  /* powder coat: fine structure + soft studio lamp from the left, part of the material */
-  background-image:
-    radial-gradient(120% 70% at -10% 8%, rgba(200,225,240,.10), rgba(200,225,240,.035) 40%, transparent 70%),
-    radial-gradient(60% 40% at 105% 100%, rgba(0,0,0,.45), transparent 70%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-attachment:fixed;
-  padding-bottom:calc(90px + env(safe-area-inset-bottom));
-}
-/* dust only on the panel between components */
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.55;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cg fill='%23cfd6dc'%3E%3Ccircle cx='31' cy='54' r='.7' opacity='.35'/%3E%3Ccircle cx='212' cy='18' r='.5' opacity='.3'/%3E%3Ccircle cx='388' cy='141' r='.8' opacity='.25'/%3E%3Ccircle cx='97' cy='301' r='.6' opacity='.3'/%3E%3Ccircle cx='260' cy='377' r='.5' opacity='.35'/%3E%3Ccircle cx='333' cy='260' r='.6' opacity='.2'/%3E%3Ccircle cx='150' cy='170' r='.4' opacity='.3'/%3E%3C/g%3E%3Cellipse cx='300' cy='90' rx='36' ry='18' fill='%23fff' opacity='.012'/%3E%3C/svg%3E")}
-a{color:var(--glow)}
-.wrap{max-width:980px;margin:0 auto;padding:0 14px}
+html{background:#0a0b0d}
+body{color:var(--txt);font:600 18px/1.35 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.01em;
+  background:radial-gradient(90% 70% at 50% 45%,#17191c,#0a0b0d) fixed;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:linear-gradient(105deg,transparent 58%,rgba(255,255,255,.018) 58%,rgba(255,255,255,.018) 64%,transparent 64%)}
+a{color:var(--cy)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 14px}
+
+/* lit dot-matrix type */
+.dt{display:inline-block;vertical-align:middle;overflow:visible;filter:drop-shadow(0 0 1.6px currentColor)}
+.dt .off{opacity:.06;filter:none}
 
 /* header */
-header{position:sticky;top:0;z-index:20;padding:calc(10px + env(safe-area-inset-top)) 0 10px;
-  background:linear-gradient(#0b0d10f2,#0b0d10d9);backdrop-filter:blur(8px);border-bottom:1px solid #000;box-shadow:0 1px 0 #ffffff0d}
-.hrow{display:flex;align-items:center;gap:10px}
-.logo{font:800 22px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.06em;color:#f2f5f7;
-  transform:rotate(-.6deg);padding:6px 10px 5px;border-radius:4px;background:linear-gradient(#e9e6dc,#d6d2c6);color:#14171a;
-  box-shadow:0 1px 0 #fff6 inset,0 1px 2px #000a,1px 2px 0 #0006}
-.logo small{font-size:10px;letter-spacing:.14em;margin-left:6px;opacity:.7}
-.sp{flex:1}
+header{position:sticky;top:0;z-index:20;padding:calc(12px + env(safe-area-inset-top)) 0 10px;background:linear-gradient(#0a0b0df5,#0a0b0de0);backdrop-filter:blur(8px);
+  box-shadow:0 1px 0 rgba(0,212,255,.25),0 4px 14px rgba(0,212,255,.06)}
+.hrow{display:flex;align-items:center;gap:12px}
+.logo{color:var(--cy);text-decoration:none;line-height:0}
+.sub{color:var(--dim);font-size:13px;letter-spacing:.16em;text-transform:uppercase}
+.tabs{display:flex;gap:8px;margin-top:12px}
+.tabs .b{flex:1}
 
-/* rubber buttons, glow from inside when lit */
-.btn{appearance:none;border:0;cursor:pointer;font:700 14px/1 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;
-  color:#d9e1e7;padding:12px 14px;border-radius:9px;
-  background:
-    radial-gradient(circle at 50% 40%, #ffffff10 0 1px, transparent 1.4px) 0 0/5px 5px,
-    linear-gradient(#2a2f35,#1c2025);
-  box-shadow:0 1px 0 #ffffff1a inset,0 -2px 0 #00000080 inset,0 2px 3px #000c,0 0 0 1px #000;
-  transition:transform .06s}
-.btn:active{transform:translateY(1px);box-shadow:0 1px 0 #ffffff12 inset,0 1px 2px #000c,0 0 0 1px #000}
-.btn.lit{color:#03161b;text-shadow:0 0 6px #fff8;
-  background:
-    radial-gradient(circle at 50% 40%, #ffffff30 0 1px, transparent 1.4px) 0 0/5px 5px,
-    radial-gradient(70% 90% at 50% 45%, #eaffff 0%, var(--glow2) 28%, var(--glow) 62%, #0a7d93 100%);
-  box-shadow:0 1px 0 #fff8 inset,0 -2px 0 #0006 inset,0 2px 3px #000c,0 0 0 1px #000,0 0 14px 1px #2de2ff55}
-.btn.sm{padding:9px 11px;font-size:12px}
-.btn.ghost{background:transparent;box-shadow:none;color:var(--dim);text-transform:none;letter-spacing:0;font-weight:600}
-.btn.danger{color:#ffb3ba}
-.ico{width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:20px}
+/* buttons: lit boxes, filled when they are the one to press */
+.b{--c:var(--cy);appearance:none;cursor:pointer;color:var(--c);line-height:0;padding:12px 14px;border-radius:6px;min-height:42px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:color-mix(in srgb,var(--c) 5%,transparent);border:1.2px solid color-mix(in srgb,var(--c) 50%,transparent);
+  box-shadow:0 0 7px color-mix(in srgb,var(--c) 16%,transparent)}
+.b:hover{background:color-mix(in srgb,var(--c) 12%,transparent);border-color:color-mix(in srgb,var(--c) 80%,transparent)}
+.b:active{transform:translateY(1px)}
+.b.p{background:color-mix(in srgb,var(--c) 22%,transparent);border:2px solid var(--c);color:color-mix(in srgb,var(--c) 65%,#fff);
+  box-shadow:0 0 12px color-mix(in srgb,var(--c) 45%,transparent),inset 0 0 10px color-mix(in srgb,var(--c) 22%,transparent)}
+.b.on{background:color-mix(in srgb,var(--c) 18%,transparent);border-color:var(--c);color:color-mix(in srgb,var(--c) 70%,#fff)}
+.b.pu{--c:var(--pu)} .b.red{--c:var(--red)} .b.yel{--c:var(--yel)}
+.b.sm{padding:8px 10px;min-height:36px}
+.b.ic{width:42px;padding:0}
 
-/* plates (cards) */
-.plate{position:relative;border-radius:var(--r);padding:14px;
-  background:linear-gradient(160deg,#1b1f24,#121519 60%,#0f1215);
-  box-shadow:0 0 0 1px #000,0 1px 0 #ffffff12 inset,0 8px 18px #0008}
-.plate h3{margin:0 0 10px;font:800 12px/1 system-ui;letter-spacing:.16em;text-transform:uppercase;color:#aeb9c2;text-align:center}
-.screw{position:absolute;width:9px;height:9px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#d5dbe0,#6c757d 55%,#2b3035);box-shadow:0 1px 1px #000}
-.screw::after{content:"";position:absolute;left:1px;right:1px;top:4px;height:1px;background:#1a1d20;transform:rotate(var(--a,20deg))}
+/* frames: lit line, title in a gap of the top line */
+.fr{--c:var(--cy);position:relative;margin-top:24px;padding:22px 14px 14px;border-radius:8px;background:rgba(22,24,30,.55);
+  border:1.3px solid color-mix(in srgb,var(--c) 65%,transparent);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 6%,transparent),0 0 12px color-mix(in srgb,var(--c) 12%,transparent),inset 0 0 12px color-mix(in srgb,var(--c) 5%,transparent)}
+.fr.pu{--c:var(--pu)}
+.fr>.ft{position:absolute;top:0;left:16px;transform:translateY(-50%);padding:0 7px;background:var(--gap);color:var(--c);line-height:0;border-radius:3px}
 
-/* display behind smoked glass */
-.lcd{position:relative;border-radius:8px;padding:8px 12px;overflow:hidden;
-  background:linear-gradient(#030708,#071114);box-shadow:0 0 0 1px #000,0 0 0 3px #22272d,0 2px 0 3px #0008 inset}
-.lcd::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
-  background:linear-gradient(170deg,#ffffff14 0%,#ffffff06 30%,transparent 55%),linear-gradient(#0000 70%,#0006)}
-.seg{font:700 30px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--glow2);
-  text-shadow:0 0 2px #fff,0 0 8px var(--glow),0 0 18px #2de2ff88}
-.lcd.warn .seg{color:#ffe0a8;text-shadow:0 0 2px #fff,0 0 8px var(--warn),0 0 18px #ffb34088}
-.lcd.due .seg{color:#ffc2c8;text-shadow:0 0 2px #fff,0 0 8px var(--due),0 0 18px #ff4d5e88}
-.lcdlbl{font:700 10px/1 system-ui;letter-spacing:.14em;color:#5f8f99;text-transform:uppercase;margin-top:4px}
+/* LCD */
+.lcd{--c:var(--cy);border-radius:6px;padding:10px 12px;background:var(--ink);color:var(--c);
+  border:1px solid color-mix(in srgb,var(--c) 30%,transparent);box-shadow:inset 0 0 14px color-mix(in srgb,var(--c) 10%,transparent)}
+.lcd.warn{--c:var(--yel)} .lcd.due{--c:var(--red)}
+.lcd .l2{color:color-mix(in srgb,var(--c) 55%,#8a929c);font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin-top:6px}
 
 /* list */
-.tools{display:flex;gap:8px;margin:14px 0 10px;flex-wrap:wrap}
-.search{flex:1 1 220px;min-width:0;font:600 16px system-ui;color:var(--ink);padding:12px 14px;border:0;border-radius:10px;
-  background:linear-gradient(#07090b,#0d1013);box-shadow:0 0 0 1px #000,0 1px 0 #ffffff10,0 2px 4px #000 inset;outline:none}
-.search:focus{box-shadow:0 0 0 1px #000,0 0 0 2px #2de2ff55,0 2px 4px #000 inset}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
-.card{display:flex;gap:12px;align-items:stretch;cursor:pointer;text-decoration:none;color:inherit}
-.thumb{width:92px;flex:none;border-radius:9px;background:#0a0c0e center/cover no-repeat;min-height:112px;
-  box-shadow:0 0 0 1px #000,0 1px 0 #ffffff10 inset;display:grid;place-items:center;color:#3a434b;font-size:34px}
-.cinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
-.cname{font:800 17px/1.2 system-ui;overflow-wrap:anywhere}
-.csub{color:var(--dim);font-size:13px;line-height:1.3}
-.card .lcd{padding:6px 10px;margin-top:auto}
-.card .seg{font-size:20px}
-.empty{text-align:center;color:var(--dim);padding:50px 10px}
-.empty .seg{font-size:26px;display:block;margin-bottom:12px}
+.tools{display:flex;gap:8px;margin:16px 0 4px;flex-wrap:wrap}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 0;scrollbar-width:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;margin-top:6px}
+.card{display:block;color:inherit;text-decoration:none;margin-top:14px;padding:10px}
+.pic{width:100%;aspect-ratio:4/3;border-radius:6px;background:var(--ink) center/cover no-repeat;display:grid;place-items:center;color:var(--cy);
+  border:1px solid rgba(0,212,255,.18)}
+.cname{font-size:22px;font-weight:700;line-height:1.1;margin:10px 2px 2px;overflow-wrap:anywhere}
+.csub{color:var(--dim);font-size:16px;margin:0 2px 10px}
+.empty{text-align:center;color:var(--dim);padding:30px 10px}
 
 /* detail */
-.hero.none{aspect-ratio:auto;height:120px}
-.hero{width:100%;aspect-ratio:4/3;max-height:52vh;border-radius:12px;background:#0a0c0e center/cover no-repeat;
-  box-shadow:0 0 0 1px #000,0 8px 18px #0009;display:grid;place-items:center;color:#3a434b;font-size:60px}
-.title{margin:14px 0 2px;font:800 26px/1.15 system-ui;overflow-wrap:anywhere}
-.cols{display:grid;gap:14px;grid-template-columns:1fr}
-@media(min-width:760px){.cols{grid-template-columns:1fr 1fr}.span2{grid-column:1/-1}}
-dl.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0}
-dl.kv dt{color:var(--dim);font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding-top:2px}
-dl.kv dd{margin:0;font-weight:600;overflow-wrap:anywhere;white-space:pre-wrap}
+.hero{width:100%;aspect-ratio:4/3;max-height:62vh;border-radius:8px;background:var(--ink) center/cover no-repeat;display:grid;place-items:center;color:var(--cy);
+  border:1.3px solid rgba(0,212,255,.45);box-shadow:0 0 14px rgba(0,212,255,.12)}
+.title{margin:16px 0 0;font-size:32px;font-weight:700;line-height:1.05;overflow-wrap:anywhere}
+.cols{display:grid;gap:0 16px;grid-template-columns:1fr}
+@media(min-width:780px){.cols{grid-template-columns:1fr 1fr}.span2{grid-column:1/-1}}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}
+dl.kv dt{color:var(--dim);font-size:14px;letter-spacing:.1em;text-transform:uppercase;padding-top:3px}
+dl.kv dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
-.ph{aspect-ratio:1;border-radius:9px;background:#0a0c0e center/cover;cursor:pointer;position:relative;box-shadow:0 0 0 1px #000}
-.ph span{position:absolute;left:0;right:0;bottom:0;padding:4px 6px;font-size:11px;background:linear-gradient(#0000,#000c);border-radius:0 0 9px 9px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
-.log li{display:grid;grid-template-columns:92px 1fr auto;gap:10px;padding:10px 2px;border-bottom:1px solid #ffffff0a;align-items:start}
-.log .d{font:700 13px ui-monospace,Menlo,monospace;color:var(--glow2);text-shadow:0 0 6px #2de2ff66}
-.log .t{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.ph{aspect-ratio:1;border-radius:6px;background:var(--ink) center/cover;cursor:pointer;position:relative;border:1px solid rgba(0,212,255,.2)}
+.ph span{position:absolute;left:0;right:0;bottom:0;padding:4px 6px;font-size:13px;background:linear-gradient(#0000,#000d);border-radius:0 0 6px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:grid;grid-template-columns:96px 1fr auto;gap:10px;padding:10px 0;border-bottom:1px solid rgba(0,212,255,.08);align-items:start}
+.log .d{color:var(--cy);font-size:16px;letter-spacing:.04em}
+.log .t{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 .log .x{white-space:pre-wrap;overflow-wrap:anywhere}
+.muted{color:var(--dim);font-size:16px}
+.mt{margin-top:14px}
+
+/* amp settings */
+.set{padding:12px 0;border-bottom:1px solid rgba(192,77,255,.14);cursor:pointer}
+.set:last-of-type{border-bottom:0}
+.set h4{margin:0;font-size:21px;font-weight:700}
+.set .sm{color:var(--dim);font-size:15px;margin-top:2px}
+.knobs{display:flex;flex-wrap:wrap;gap:4px 2px;margin-top:8px}
+.knob{width:66px;text-align:center;color:var(--pu)}
+.knob .kl{display:block;color:var(--dim);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-top:-4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chain{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.pd{border:1px solid rgba(192,77,255,.5);border-radius:5px;padding:4px 8px;font-size:15px;color:#e6c8ff;box-shadow:0 0 6px rgba(192,77,255,.15)}
+.pd small{color:var(--dim);margin-left:4px}
+.arrow{color:var(--pu);opacity:.7}
+.ked{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.ked .knob{width:auto}
+.ked input[type=range]{width:100%;padding:0;accent-color:var(--pu);background:none;border:0;box-shadow:none;height:28px}
+.chainrow{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:6px;align-items:center;margin-bottom:8px}
+.chainrow .nm{font-weight:700;min-width:0;overflow-wrap:anywhere}
+
+/* rig */
+.gear{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid rgba(0,212,255,.08);color:inherit;text-decoration:none}
+.gear b{font-weight:700}
+.gear span{color:var(--dim);font-size:15px;white-space:nowrap}
 
 /* forms */
-form .f{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
-form label,.lbl{font:800 11px/1 system-ui;letter-spacing:.12em;text-transform:uppercase;color:#aab5be}
-input,textarea,select{font:600 16px system-ui;color:var(--ink);padding:11px 12px;border:0;border-radius:9px;width:100%;
-  background:linear-gradient(#07090b,#0d1013);box-shadow:0 0 0 1px #000,0 1px 0 #ffffff10,0 2px 4px #000 inset;outline:none}
-input:focus,textarea:focus,select:focus{box-shadow:0 0 0 1px #000,0 0 0 2px #2de2ff55,0 2px 4px #000 inset}
+.f{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+label,.lbl{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#a6b0b9}
+input,textarea,select{font:600 18px "Barlow Condensed",system-ui,sans-serif;color:var(--txt);padding:10px 12px;border-radius:6px;width:100%;
+  background:var(--ink);border:1px solid rgba(0,212,255,.22);outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--cy);box-shadow:0 0 0 1px var(--cy),0 0 10px rgba(0,212,255,.3)}
 input[type=date]{color-scheme:dark}
 textarea{min-height:80px;resize:vertical}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:520px){.two{grid-template-columns:1fr;gap:0}}
+.cf{display:grid;grid-template-columns:1fr 1.4fr 42px;gap:8px;margin-bottom:8px}
+.search{flex:1 1 220px;min-width:0}
 .combo{position:relative}
-.combo input{padding-right:50px}
-.combo .dd{position:absolute;right:4px;top:4px;bottom:4px;width:42px;padding:0;font-size:15px;border-radius:7px}
-.menu{position:absolute;left:0;right:0;top:calc(100% + 4px);max-height:290px;overflow:auto;z-index:30;border-radius:10px;
-  background:linear-gradient(#11151a,#0b0e11);box-shadow:0 0 0 1px #000,0 0 0 2px #2de2ff33,0 12px 24px #000c;overscroll-behavior:contain}
-.menu div{padding:12px 14px;font-weight:600;border-bottom:1px solid #ffffff08;cursor:pointer}
-.menu div b{color:var(--glow2);font-weight:800}
-.menu div:hover,.menu div:active{background:#2de2ff1f}
+.combo input{padding-right:52px}
+.combo .dd{position:absolute;right:4px;top:4px;bottom:4px;min-height:0;width:40px;padding:0}
+.menu{position:absolute;left:0;right:0;top:calc(100% + 4px);max-height:300px;overflow:auto;z-index:30;border-radius:6px;background:#0d0f12;
+  border:1.3px solid var(--cy);box-shadow:0 0 14px rgba(0,212,255,.25),0 14px 26px #000c;overscroll-behavior:contain}
+.menu div{padding:12px 14px;border-bottom:1px solid rgba(0,212,255,.07);cursor:pointer}
+.menu div b{color:var(--cy)}
+.menu div:hover,.menu div:active{background:rgba(0,212,255,.12)}
 .menu .none{color:var(--dim);cursor:default}
-.cf{display:grid;grid-template-columns:1fr 1.4fr 44px;gap:8px;margin-bottom:8px}
+.shot .row{margin-top:10px}
 
 /* bottom bar */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
-  background:linear-gradient(#0b0d10d9,#0b0d10f5);backdrop-filter:blur(8px);border-top:1px solid #000;box-shadow:0 -1px 0 #ffffff0d inset}
-.bar .wrap{display:flex;gap:10px;justify-content:flex-end;padding:0}
-.maker{text-align:right;margin:22px 4px 0;font:800 10px/1 ui-monospace,monospace;letter-spacing:.2em;
-  color:#ffffff38;transform:rotate(-.8deg);pointer-events:none}
+  background:linear-gradient(#0a0b0de0,#0a0b0df5);backdrop-filter:blur(8px);box-shadow:0 -1px 0 rgba(0,212,255,.25)}
+.bar .wrap{display:flex;gap:10px;padding:0;align-items:center}
+.maker{text-align:right;margin:26px 2px 0;color:rgba(0,212,255,.45);line-height:0}
 
-/* overlay */
-.ov{position:fixed;inset:0;z-index:50;background:#000e;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+/* overlays */
+.ov{position:fixed;inset:0;z-index:50;background:#05070ae8;display:flex;flex-direction:column;align-items:stretch;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
 .ov img{flex:1;min-height:0;object-fit:contain;width:100%}
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;
-  padding:10px 16px;border-radius:10px;background:#0c1a1e;color:var(--glow2);box-shadow:0 0 0 1px #000,0 0 16px #2de2ff44;font-weight:700}
+.qr{background:#fff;padding:14px;border-radius:8px;width:min(78vw,300px);margin:18px auto;box-shadow:0 0 0 2px var(--cy),0 0 26px rgba(0,212,255,.4)}
+.qr svg{display:block;width:100%;height:auto}
+.toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;padding:11px 16px;border-radius:6px;
+  background:#071a20;color:var(--cy);border:1.3px solid var(--cy);box-shadow:0 0 16px rgba(0,212,255,.35);line-height:0}
 .hide{display:none!important}
-.mt{margin-top:14px}
-.muted{color:var(--dim);font-size:13px}
 </style>
 </head>
 <body>
-<header><div class="wrap hrow">
-  <a href="#/" class="logo" style="text-decoration:none">FR3TL0G<small>GUITAR LOGBOOK</small></a>
-  <span class="sp"></span>
-  <button class="btn ico" id="setBtn" aria-label="Settings" title="Settings">⚙</button>
+<header><div class="wrap">
+  <div class="hrow"><a href="#/" class="logo" id="logo" aria-label="FR3TL0G"></a><span class="sub">guitar &amp; rig logbook</span></div>
+  <nav class="tabs" id="tabs"></nav>
 </div></header>
-<main class="wrap"><div id="app"></div><div class="maker">SWTDR34MZ</div></main>
+<main class="wrap"><div id="app"></div><div class="maker" id="maker"></div></main>
 <div class="bar"><div class="wrap" id="bar"></div></div>
-<input type="file" id="filePick" accept="image/*" multiple class="hide">
-<input type="file" id="importPick" accept="application/json,.json" class="hide">
+<input type="file" id="pickGal" accept="image/*" multiple class="hide">
+<input type="file" id="pickCam" accept="image/*" capture="environment" class="hide">
+<input type="file" id="pickJson" accept="application/json,.json" class="hide">
 
 <script src="catalog.js"></script>
 <script>
 "use strict";
+/* ---------- lit dot-matrix type (5 x 7, the glyphs of the SWTD tools) ---------- */
+const GL={"A":"01110100011000111111100011000110001","B":"11110100011000111110100011000111110","C":"01110100011000010000100001000101110","D":"11110100011000110001100011000111110","E":"11111100001000011110100001000011111","F":"11111100001000011110100001000010000","G":"01110100011000010111100011000101111","H":"10001100011000111111100011000110001","I":"01110001000010000100001000010001110","J":"00111000100001000010000101001001100","K":"10001100101010011000101001001010001","L":"10000100001000010000100001000011111","M":"10001110111010110101100011000110001","N":"10001100011100110101100111000110001","O":"01110100011000110001100011000101110","P":"11110100011000111110100001000010000","Q":"01110100011000110001101011001001101","R":"11110100011000111110101001001010001","S":"01111100001000001110000010000111110","T":"11111001000010000100001000010000100","U":"10001100011000110001100011000101110","V":"10001100011000110001100010101000100","W":"10001100011000110101101011010101010","X":"10001100010101000100010101000110001","Y":"10001100010101000100001000010000100","Z":"11111000010001000100010001000011111","0":"01110100011001110101110011000101110","1":"00100011000010000100001000010001110","2":"01110100010000100010001000100011111","3":"11111000100010000010000011000101110","4":"00010001100101010010111110001000010","5":"11111100001111000001000011000101110","6":"00110010001000011110100011000101110","7":"11111000010001000100010000100001000","8":"01110100011000101110100011000101110","9":"01110100011000101111000010001001100","-":"00000000000000011111000000000000000","+":"00000001000010011111001000010000000","/":"00001000010001000100010001000010000",".":"00000000000000000000000000110001100",":":"00000011000110000000011000110000000",">":"01000001000001000001000100010001000","<":"00010001000100010000010000010000010","!":"00100001000010000100001000000000100","%":"11000110010001000100010001001100011"};
+const BLANK="0".repeat(35);
+function dots(t,h=12,off=true){
+  t=String(t).toUpperCase().replace(/[–—]/g,"-").replace(/&/g,"+").replace(/[ÄÖÜ]/g,c=>({"Ä":"A","Ö":"O","Ü":"U"}[c]));
+  let L="",O="";const n=t.length;
+  for(let i=0;i<n;i++){const g=GL[t[i]]||BLANK;for(let k=0;k<35;k++){const x=i*6+(k%5),y=(k/5|0);
+    const r=`M${x} ${y}h.86v.86h-.86z`;if(g[k]==="1")L+=r;else if(off&&t[i]!==" ")O+=r}}
+  const w=Math.max(1,n*6-1);
+  return `<svg class="dt" viewBox="0 0 ${w} 7" width="${(w*h/7).toFixed(1)}" height="${h}" aria-hidden="true">${O?`<path class="off" fill="currentColor" d="${O}"/>`:""}<path fill="currentColor" d="${L}"/></svg>`}
+const lbl=(t,h=12)=>dots(t,h)+`<span class="hide">${esc(t)}</span>`;
+
 /* ---------- storage (IndexedDB) ---------- */
-const DBN="fr3tl0g", DBV=1;
 let db;
-function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,DBV);
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open("fr3tl0g",2);
   r.onupgradeneeded=()=>{const d=r.result;
     if(!d.objectStoreNames.contains("guitars"))d.createObjectStore("guitars",{keyPath:"id"});
-    if(!d.objectStoreNames.contains("photos")){const s=d.createObjectStore("photos",{keyPath:"id"});s.createIndex("gid","gid")}};
+    if(!d.objectStoreNames.contains("photos")){const s=d.createObjectStore("photos",{keyPath:"id"});s.createIndex("gid","gid")}
+    if(!d.objectStoreNames.contains("rig"))d.createObjectStore("rig",{keyPath:"id"})};
   r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-function tx(store,mode,fn){return new Promise((res,rej)=>{const t=db.transaction(store,mode);const s=t.objectStore(store);
-  const out=fn(s);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);t.onerror=()=>rej(t.error)})}
+function tx(store,mode,fn){return new Promise((res,rej)=>{const t=db.transaction(store,mode);const out=fn(t.objectStore(store));
+  t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);t.onerror=()=>rej(t.error)})}
 const getAll=s=>tx(s,"readonly",st=>st.getAll());
+const getOne=(s,k)=>tx(s,"readonly",st=>st.get(k));
 const put=(s,v)=>tx(s,"readwrite",st=>st.put(v));
 const del=(s,k)=>tx(s,"readwrite",st=>st.delete(k));
 const photosOf=gid=>tx("photos","readonly",st=>st.index("gid").getAll(gid));
@@ -205,77 +214,108 @@ const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOff
 const days=iso=>iso?Math.floor((new Date(today())-new Date(iso))/864e5):null;
 const fmt=iso=>iso?new Date(iso+"T12:00").toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}):"–";
 const gname=g=>g.name||[g.brand,g.model].filter(Boolean).join(" ")||"Untitled guitar";
+const rname=r=>r?(r.name||[r.brand,r.model].filter(Boolean).join(" ")||"Untitled"):"?";
 const state=d=>d==null?"":d>=S.warnDays?"due":d>=S.warnDays*.75?"warn":"";
+const touch=matchMedia("(pointer:coarse)").matches;
 let urls=[];function blobURL(b){const u=URL.createObjectURL(b);urls.push(u);return u}
 function freeURLs(){urls.forEach(URL.revokeObjectURL);urls=[]}
-function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),1800)}
-// slight per-element irregularity, stable by id (no two caps sit exactly the same)
-function wob(id){let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))|0;return `transform:rotate(${((h%7)-3)*.12}deg)`}
-
-async function shrink(file,max=1600){
+function toast(t){const e=document.createElement("div");e.className="toast";e.innerHTML=dots(t,12);document.body.append(e);setTimeout(()=>e.remove(),2000)}
+const ask=t=>window.confirm(t);
+async function shrink(file,max=1800){
   try{const bmp=await createImageBitmap(file,{imageOrientation:"from-image"});
     const k=Math.min(1,max/Math.max(bmp.width,bmp.height));const c=document.createElement("canvas");
     c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
-    return await new Promise(r=>c.toBlob(r,"image/jpeg",.82))}catch(e){return file}}
+    return await new Promise(r=>c.toBlob(r,"image/jpeg",.84))}catch(e){return file}}
+function pick(cam,cb){const i=cam?$("#pickCam"):$("#pickGal");i.value="";i.onchange=()=>i.files.length&&cb([...i.files]);i.click()}
+const ICON_GTR=`<svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" style="filter:drop-shadow(0 0 3px currentColor);opacity:.55"><path d="M40 8l16 16M44 12l-14 14"/><path d="M30 26c-6-3-12 0-13 5-6 1-10 6-9 12 1 8 9 13 17 12 6-1 10-6 10-11 5-2 7-8 4-13"/><circle cx="23" cy="42" r="3"/></svg>`;
 
 const FIELDS=[["brand","Brand"],["model","Model"],["year","Year"],["serial","Serial no."],["color","Finish / color"],
   ["tuning","Tuning"],["scale","Scale length"],["pickups","Pickups"],["electronics","Pots / switch / wiring"],
   ["action","Action (string height)"],["relief","Neck relief"],["frets","Frets"],["hardware","Bridge / tuners"]];
 const LOGTYPES=["Strings","Setup","Mod","Repair","Electronics","Other"];
+const TYPES={amp:"Amps",multi:"Multi-FX and modelers",soft:"Software and plugins",pedal:"Pedals"};
+const TYPE1={amp:"Amp",multi:"Multi-FX",soft:"Software",pedal:"Pedal"};
+const CATKEY={amp:"amps",multi:"multi",soft:"software",pedal:"pedals"};
+const KNOBS={amp:"Gain, Bass, Middle, Treble, Presence, Master, Reverb",multi:"Gain, Bass, Middle, Treble, Level",
+  soft:"Gain, Bass, Middle, Treble, Presence, Output",pedal:"Level, Gain, Tone"};
 
 /* ---------- data ---------- */
-let G=[];
-async function load(){G=await getAll("guitars")}
+let G=[],R=[];
+async function load(){[G,R]=await Promise.all([getAll("guitars"),getAll("rig")])}
 
 /* ---------- routing ---------- */
 window.addEventListener("hashchange",route);
-$("#setBtn").onclick=()=>location.hash="#/settings";
-async function route(){freeURLs();const h=location.hash.slice(2).split("/");window.scrollTo(0,0);
+async function route(){freeURLs();closeMenus();const h=location.hash.slice(2).split("/");window.scrollTo(0,0);
+  const tab=h[0]==="rig"||h[0]==="gear"||h[0]==="gearedit"?"rig":h[0]==="settings"?"settings":"guitars";
+  $("#tabs").innerHTML=[["guitars","#/","Guitars"],["rig","#/rig","Rig"],["settings","#/settings","Setup"]]
+    .map(([k,u,t])=>`<a class="b sm ${k===tab?"on":""}" href="${u}">${lbl(t,11)}</a>`).join("");
+  $("#tabs").classList.toggle("hide",h[0]==="snap");
   if(h[0]==="g"&&h[1])return detail(h[1]);
   if(h[0]==="edit")return edit(h[1]);
+  if(h[0]==="set")return setEdit(h[1],h[2]);
+  if(h[0]==="rig")return rig();
+  if(h[0]==="gear")return gear(h[1]);
+  if(h[0]==="gearedit")return gearEdit(h[1],h[2]);
   if(h[0]==="settings")return settings();
+  if(h[0]==="snap")return snap(h[1]);
   return list()}
+function bar(h){$("#bar").innerHTML=h}
 
-/* ---------- list ---------- */
+/* ---------- guitars list ---------- */
 let q="",filt="all";
 async function list(){
   const owners=[...new Set(G.map(g=>g.owner).filter(Boolean))].sort();
   const dueN=G.filter(g=>state(days(g.strings?.changed))==="due").length;
   $("#app").innerHTML=`
-  <div class="tools"><input class="search" id="q" type="search" placeholder="Search: pickups, tuning, 10-46, owner …" value="${esc(q)}">
-   <button class="btn sm" id="sortB">${S.sort==="name"?"A–Z":"String age"}</button></div>
+  <div class="tools"><input class="search" id="q" type="search" placeholder="Search: pickups, tuning, 10-46, amp, owner …" value="${esc(q)}">
+   <button class="b" id="sortB">${lbl(S.sort==="name"?"A-Z":"Strings",11)}</button></div>
   <div class="chips">
-   <button class="btn sm ${filt==="all"?"lit":""}" data-f="all">All ${G.length}</button>
-   <button class="btn sm ${filt==="due"?"lit":""}" data-f="due">Strings due ${dueN}</button>
-   ${S.tech?owners.map(o=>`<button class="btn sm ${filt==="o:"+o?"lit":""}" data-f="o:${esc(o)}">${esc(o)}</button>`).join(""):""}
+   <button class="b sm ${filt==="all"?"on":""}" data-f="all">${lbl("All "+G.length,11)}</button>
+   <button class="b sm red ${filt==="due"?"on":""}" data-f="due">${lbl("Strings due "+dueN,11)}</button>
+   ${S.tech?owners.map(o=>`<button class="b sm pu ${filt==="o:"+o?"on":""}" data-f="o:${esc(o)}">${lbl(o,11)}</button>`).join(""):""}
   </div><div class="grid" id="grid"></div>`;
   $("#q").oninput=e=>{q=e.target.value;grid()};
   $("#sortB").onclick=()=>{S.sort=S.sort==="name"?"age":"name";saveS();list()};
   document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filt=b.dataset.f;list()});
-  bar(`<button class="btn lit" onclick="location.hash='#/edit/new'">+ Add guitar</button>`);
+  bar(`<span style="flex:1"></span><a class="b p" href="#/edit/new">${lbl("+ Add guitar",13)}</a>`);
   grid()}
 async function grid(){
   const words=q.toLowerCase().split(/\s+/).filter(Boolean);
-  let a=G.filter(g=>{
+  const a=G.filter(g=>{
     if(filt==="due"&&state(days(g.strings?.changed))!=="due")return false;
     if(filt.startsWith("o:")&&g.owner!==filt.slice(2))return false;
-    const hay=JSON.stringify([g.name,FIELDS.map(f=>g[f[0]]),g.owner,g.notes,g.strings,g.custom,(g.log||[]).map(l=>l.text)]).toLowerCase();
+    const hay=JSON.stringify([g.name,FIELDS.map(f=>g[f[0]]),g.owner,g.notes,g.strings,g.custom,(g.log||[]).map(l=>l.text),
+      (g.settings||[]).map(s=>[s.name,rname(R.find(r=>r.id===s.ampId))])]).toLowerCase();
     return words.every(w=>hay.includes(w))});
   a.sort(S.sort==="name"?(x,y)=>gname(x).localeCompare(gname(y)):(x,y)=>(days(y.strings?.changed)??-1)-(days(x.strings?.changed)??-1));
   const el=$("#grid");
-  if(!G.length){el.outerHTML=`<div class="empty plate"><span class="seg">NO GUITARS YET</span>Add your first guitar: strings, setup, pickups and photos of the wiring.<br>Everything stays on this device.</div>`;return}
+  if(!G.length){el.outerHTML=`<section class="fr"><span class="ft">${dots("No guitars yet",13)}</span><div class="empty">${ICON_GTR}<p>Add your first guitar with a photo: strings, setup, pickups, wiring photos and amp settings.<br>Everything stays on this device.</p></div></section>`;return}
   if(!a.length){el.innerHTML=`<div class="empty">Nothing found.</div>`;return}
   const covers={};
-  for(const g of a)if(g.coverId){const p=await tx("photos","readonly",s=>s.get(g.coverId));if(p)covers[g.id]=blobURL(p.blob)}
+  for(const g of a)if(g.coverId){const p=await getOne("photos",g.coverId);if(p)covers[g.id]=blobURL(p.blob)}
   el.innerHTML=a.map(g=>{const d=days(g.strings?.changed),st=state(d);
-    return `<a class="plate card" href="#/g/${g.id}">
-     <div class="thumb" style="${covers[g.id]?`background-image:url(${covers[g.id]})`:""}">${covers[g.id]?"":"🎸"}</div>
-     <div class="cinfo"><div class="cname">${esc(gname(g))}</div>
-      <div class="csub">${esc([g.name&&[g.brand,g.model].filter(Boolean).join(" "),g.tuning,g.strings?.gauge].filter(Boolean).join(" · "))}${S.tech&&g.owner?`<br>👤 ${esc(g.owner)}`:""}</div>
-      <div class="lcd ${st}"><div class="seg">${d==null?"--":d}<small style="font-size:12px"> ${d==null?"":"DAYS"}</small></div><div class="lcdlbl">strings ${d==null?"not logged":"since "+fmt(g.strings.changed)}</div></div>
-     </div></a>`}).join("")}
+    return `<a class="fr card" href="#/g/${g.id}">
+     <div class="pic" style="${covers[g.id]?`background-image:url(${covers[g.id]})`:""}">${covers[g.id]?"":ICON_GTR}</div>
+     <div class="cname">${esc(gname(g))}</div>
+     <div class="csub">${esc([g.name&&[g.brand,g.model].filter(Boolean).join(" "),g.tuning,g.strings?.gauge].filter(Boolean).join(" · "))}${S.tech&&g.owner?" · "+esc(g.owner):""}</div>
+     <div class="lcd ${st}">${dots(d==null?"--":d+" days",18)}<div class="l2">strings ${d==null?"not logged":"since "+fmt(g.strings.changed)}</div></div>
+    </a>`}).join("")}
 
-/* ---------- detail ---------- */
+/* ---------- knobs ---------- */
+function arc(a0,a1,r=22){const p=a=>[33+r*Math.cos(a),33+r*Math.sin(a)];const [x0,y0]=p(a0),[x1,y1]=p(a1);
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`}
+function knob(name,v){v=Math.max(0,Math.min(10,+v||0));const a0=Math.PI*.75,a=a0+v/10*Math.PI*1.5;
+  const t=String(v),tw=(t.length*6-1)*9/7;
+  return `<div class="knob"><svg viewBox="0 0 66 58" width="66" height="58" style="overflow:visible">
+   <path d="${arc(a0,a0+Math.PI*1.5)}" stroke="currentColor" stroke-opacity=".16" stroke-width="3" fill="none" stroke-linecap="round"/>
+   ${v>0?`<path d="${arc(a0,a)}" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" style="filter:drop-shadow(0 0 3px currentColor)"/>`:""}
+   <line x1="33" y1="33" x2="${(33+14*Math.cos(a)).toFixed(2)}" y2="${(33+14*Math.sin(a)).toFixed(2)}" stroke="#e9eef0" stroke-width="2" stroke-linecap="round"/>
+   <circle cx="33" cy="33" r="3" fill="#e9eef0"/>
+   <svg x="${(33-tw/2).toFixed(1)}" y="46" width="${tw.toFixed(1)}" height="9" viewBox="0 0 ${t.length*6-1} 7" style="filter:drop-shadow(0 0 1.5px currentColor)"><path fill="currentColor" d="${dotPath(t)}"/></svg>
+  </svg><span class="kl">${esc(name)}</span></div>`}
+function dotPath(t){let L="";for(let i=0;i<t.length;i++){const g=GL[t[i]]||BLANK;for(let k=0;k<35;k++)if(g[k]==="1")L+=`M${i*6+k%5} ${k/5|0}h.86v.86h-.86z`}return L}
+
+/* ---------- guitar detail ---------- */
 async function detail(id){
   const g=G.find(x=>x.id===id);if(!g){location.hash="#/";return}
   const ph=(await photosOf(id)).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
@@ -285,38 +325,42 @@ async function detail(id){
   const log=(g.log||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
   $("#app").innerHTML=`
   <div class="mt"></div>
-  <div class="hero ${cover?"":"none"}" style="${cover?`background-image:url(${blobURL(cover.blob)})`:""}">${cover?"":"🎸"}</div>
+  <div class="hero" style="${cover?`background-image:url(${blobURL(cover.blob)})`:""}">${cover?"":ICON_GTR}</div>
+  ${cover?"":`<div class="row mt">${photoBtns("Photo")}</div>`}
   <h1 class="title">${esc(gname(g))}</h1>
-  ${S.tech&&g.owner?`<div class="muted">👤 ${esc(g.owner)}</div>`:""}
-  <div class="cols mt">
-   <section class="plate" style="${wob(id+"s")}"><i class="screw" style="left:7px;top:7px;--a:35deg"></i><i class="screw" style="right:7px;top:7px;--a:-10deg"></i>
-    <h3>Strings</h3>
-    <div class="lcd ${st}"><div class="seg">${d==null?"--":d} <small style="font-size:13px">${d==null?"":"DAYS"}</small></div>
-     <div class="lcdlbl">${esc(g.strings?.gauge||"gauge ?")} · ${esc(g.strings?.brand||"brand ?")} · ${d==null?"not logged":fmt(g.strings.changed)}</div></div>
-    <div class="row mt"><button class="btn lit" id="strNow">Strings changed today</button></div>
+  ${g.name?`<div class="muted">${esc([g.brand,g.model].filter(Boolean).join(" "))}</div>`:""}
+  ${S.tech&&g.owner?`<div class="muted">Owner: ${esc(g.owner)}</div>`:""}
+  <div class="cols">
+   <section class="fr"><span class="ft">${dots("Strings")}</span>
+    <div class="lcd ${st}">${dots(d==null?"--":d+" days",22)}<div class="l2">${esc(g.strings?.gauge||"gauge ?")} · ${esc(g.strings?.brand||"brand ?")} · ${d==null?"not logged":fmt(g.strings.changed)}</div></div>
+    <div class="row mt"><button class="b p" id="strNow">${lbl("Strings changed today",12)}</button></div>
    </section>
-   <section class="plate"><i class="screw" style="right:7px;bottom:7px;--a:80deg"></i>
-    <h3>Specs</h3>
-    ${kv.length?`<dl class="kv">${kv.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`:`<div class="muted">No specs yet – tap Edit.</div>`}
+   <section class="fr"><span class="ft">${dots("Specs")}</span>
+    ${kv.length?`<dl class="kv">${kv.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`:`<div class="muted">No specs yet – tap EDIT.</div>`}
     ${g.notes?`<div class="lbl mt">Notes</div><div style="white-space:pre-wrap;margin-top:6px">${esc(g.notes)}</div>`:""}
    </section>
-   <section class="plate span2"><i class="screw" style="left:7px;top:7px;--a:-40deg"></i>
-    <h3>Photos · wiring & electronics</h3>
-    <div class="photos">${ph.map(p=>`<div class="ph" data-p="${p.id}" style="background-image:url(${blobURL(p.blob)})">${p.note||p.date?`<span>${esc(p.note||fmt(p.date))}</span>`:""}</div>`).join("")}</div>
-    <div class="row mt"><button class="btn" id="addPh">+ Add photos</button></div>
+   <section class="fr pu span2"><span class="ft">${dots("Amp settings")}</span>
+    ${(g.settings||[]).map(s=>setView(s)).join("")||`<div class="muted">Which amp, which knobs, which pedals – save it per guitar, so you never have to find it again.</div>`}
+    <div class="row mt"><a class="b pu" href="#/set/${id}/new">${lbl("+ Amp setting",12)}</a></div>
    </section>
-   <section class="plate span2"><i class="screw" style="right:7px;top:7px;--a:15deg"></i>
-    <h3>Logbook</h3>
+   <section class="fr span2"><span class="ft">${dots("Photos - wiring and electronics")}</span>
+    <div class="photos">${ph.map(p=>`<div class="ph" data-p="${p.id}" style="background-image:url(${blobURL(p.blob)})">${p.note||p.date?`<span>${esc(p.note||fmt(p.date))}</span>`:""}</div>`).join("")}</div>
+    <div class="row mt">${photoBtns("Add")}</div>
+   </section>
+   <section class="fr span2"><span class="ft">${dots("Logbook")}</span>
     <form id="logF" class="row" style="align-items:stretch">
-     <input type="date" name="date" value="${today()}" style="flex:0 0 150px">
-     <select name="type" style="flex:0 0 140px">${LOGTYPES.map(t=>`<option>${t}</option>`).join("")}</select>
+     <input type="date" name="date" value="${today()}" style="flex:0 0 160px">
+     <select name="type" style="flex:0 0 150px">${LOGTYPES.map(t=>`<option>${t}</option>`).join("")}</select>
      <input name="text" placeholder="What was done?" style="flex:1 1 200px" required>
-     <button class="btn">Add</button></form>
+     <button class="b">${lbl("Add",12)}</button></form>
     <ul class="log mt">${log.map(l=>`<li><span class="d">${esc(l.date)}</span><div><div class="t">${esc(l.type)}</div><div class="x">${esc(l.text)}</div></div>
-      <button class="btn ghost sm" data-dl="${l.id}" aria-label="Delete entry">✕</button></li>`).join("")||`<li class="muted" style="display:block">Nothing logged yet.</li>`}</ul>
+      <button class="b sm red ic" data-dl="${l.id}" aria-label="Delete entry">${dots("X",10)}</button></li>`).join("")||`<li class="muted" style="display:block">Nothing logged yet.</li>`}</ul>
    </section>
   </div>`;
-  bar(`<button class="btn" onclick="location.hash='#/'">← Back</button><span class="sp"></span><button class="btn" onclick="location.hash='#/edit/${id}'">Edit</button>`);
+  bar(`<a class="b" href="#/">${lbl("< Back",12)}</a><span style="flex:1"></span><a class="b p" href="#/edit/${id}">${lbl("Edit",12)}</a>`);
+  const addPhotos=async files=>{for(const f of files){const p={id:uid(),gid:id,date:today(),note:"",blob:await shrink(f)};await put("photos",p);
+      if(!g.coverId){g.coverId=p.id;await put("guitars",g)}}toast(files.length+" photo"+(files.length>1?"s":"")+" saved");if(location.hash==="#/g/"+id)detail(id)};
+  wirePhotoBtns(addPhotos);
   $("#strNow").onclick=async()=>{g.strings={...(g.strings||{}),changed:today()};
     (g.log=g.log||[]).push({id:uid(),date:today(),type:"Strings",text:["New strings",g.strings.brand,g.strings.gauge].filter(Boolean).join(" · ")});
     await put("guitars",g);toast("Strings logged");detail(id)};
@@ -324,151 +368,321 @@ async function detail(id){
     (g.log=g.log||[]).push({id:uid(),date:f.get("date")||today(),type:f.get("type"),text:f.get("text").trim()});
     if(f.get("type")==="Strings"&&f.get("date")>(g.strings?.changed||""))g.strings={...(g.strings||{}),changed:f.get("date")};
     await put("guitars",g);detail(id)};
-  document.querySelectorAll("[data-dl]").forEach(b=>b.onclick=async()=>{if(!confirmDo("Delete this log entry?"))return;
+  document.querySelectorAll("[data-dl]").forEach(b=>b.onclick=async()=>{if(!ask("Delete this log entry?"))return;
     g.log=g.log.filter(l=>l.id!==b.dataset.dl);await put("guitars",g);detail(id)});
-  $("#addPh").onclick=()=>pickPhotos(async files=>{for(const f of files){const p={id:uid(),gid:id,date:today(),note:"",blob:await shrink(f)};await put("photos",p);
-      if(!g.coverId){g.coverId=p.id;await put("guitars",g)}}toast(files.length+" photo(s) added");detail(id)});
-  document.querySelectorAll("[data-p]").forEach(el=>el.onclick=()=>viewer(g,ph.find(p=>p.id===el.dataset.p)))}
+  document.querySelectorAll("[data-p]").forEach(el=>el.onclick=()=>viewer(g,ph.find(p=>p.id===el.dataset.p)));
+  document.querySelectorAll("[data-set]").forEach(el=>el.onclick=()=>location.hash=`#/set/${id}/${el.dataset.set}`)}
 
-function confirmDo(t){return window.confirm(t)}
-function pickPhotos(cb){const i=$("#filePick");i.value="";i.onchange=()=>i.files.length&&cb([...i.files]);i.click()}
+const knobNames=r=>(r?.knobs?.length?r.knobs:KNOBS[r?.type||"amp"].split(",").map(x=>x.trim()));
+function setView(s){const amp=R.find(r=>r.id===s.ampId);const names=knobNames(amp);
+  const extra=Object.keys(s.knobs||{}).filter(k=>!names.includes(k));
+  return `<div class="set" data-set="${s.id}"><h4>${esc(rname(amp))}${s.name?` <span style="color:var(--pu)">· ${esc(s.name)}</span>`:""}</h4>
+   <div class="sm">${esc([s.channel&&"Channel: "+s.channel,s.pickup&&"Guitar: "+s.pickup,s.cab&&"Cab/IR: "+s.cab].filter(Boolean).join(" · "))}</div>
+   <div class="knobs">${[...names,...extra].filter(k=>s.knobs&&s.knobs[k]!=null&&s.knobs[k]!=="").map(k=>knob(k,s.knobs[k])).join("")}</div>
+   ${(s.chain||[]).length?`<div class="chain">${s.chain.map(c=>`<span class="pd">${esc(rname(R.find(r=>r.id===c.id)))}${c.note?`<small>${esc(c.note)}</small>`:""}</span>`).join('<span class="arrow">→</span>')}<span class="arrow">→</span><span class="pd">${esc(rname(amp))}</span></div>`:""}
+   ${s.notes?`<div class="muted mt" style="white-space:pre-wrap">${esc(s.notes)}</div>`:""}</div>`}
+
+/* photo buttons: camera (phone), gallery, phone via QR (computer) */
+function photoBtns(t){return `<button type="button" class="b p" data-ph="cam">${lbl(touch?"Camera":t==="Photo"?"Add photo":"Add photos",12)}</button>
+  ${touch?`<button type="button" class="b" data-ph="gal">${lbl("Gallery",12)}</button>`:""}
+  <button type="button" class="b pu" data-ph="qr">${lbl(touch?"Other phone":"Phone camera",12)}</button>`}
+function wirePhotoBtns(cb){document.querySelectorAll("[data-ph]").forEach(b=>b.onclick=()=>{const k=b.dataset.ph;
+  if(k==="qr")return phoneQR(cb);pick(touch&&k==="cam",cb)})}
 
 function viewer(g,p){
   const o=document.createElement("div");o.className="ov";const u=URL.createObjectURL(p.blob);
-  o.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn" data-a="x">✕ Close</button><span class="sp" style="flex:1"></span>
-   <button class="btn ${g.coverId===p.id?"lit":""}" data-a="c">Cover</button><button class="btn danger" data-a="d">Delete</button></div>
+  o.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="b" data-a="x">${lbl("Close",12)}</button><span style="flex:1"></span>
+   <button class="b ${g.coverId===p.id?"on":""}" data-a="c">${lbl("Cover",12)}</button><button class="b red" data-a="d">${lbl("Delete",12)}</button></div>
    <img src="${u}" alt="">
    <div class="row" style="margin-top:10px"><input value="${esc(p.note)}" placeholder="Note, e.g. wiring before the pickup swap" style="flex:1 1 200px">
-   <input type="date" value="${esc(p.date||"")}" style="flex:0 0 150px"><button class="btn lit" data-a="s">Save</button></div>`;
+   <input type="date" value="${esc(p.date||"")}" style="flex:0 0 160px"><button class="b p" data-a="s">${lbl("Save",12)}</button></div>`;
   document.body.append(o);
   const close=()=>{URL.revokeObjectURL(u);o.remove()};
-  o.addEventListener("click",async e=>{const a=e.target.dataset.a;if(!a)return;
+  o.addEventListener("click",async e=>{const a=e.target.closest("[data-a]")?.dataset.a;if(!a)return;
     if(a==="x")return close();
     if(a==="c"){g.coverId=p.id;await put("guitars",g);close();detail(g.id)}
-    if(a==="d"){if(!confirmDo("Delete this photo?"))return;await del("photos",p.id);if(g.coverId===p.id){g.coverId=null;await put("guitars",g)}close();detail(g.id)}
+    if(a==="d"){if(!ask("Delete this photo?"))return;await del("photos",p.id);if(g.coverId===p.id){g.coverId=null;await put("guitars",g)}close();detail(g.id)}
     if(a==="s"){const [n,dt]=o.querySelectorAll("input");p.note=n.value.trim();p.date=dt.value;await put("photos",p);close();detail(g.id)}})}
 
-/* ---------- edit ---------- */
+/* ---------- guitar edit ---------- */
+let pendingCover=null;
 function edit(id){
-  const isNew=id==="new";const g=isNew?{id:uid(),strings:{},custom:[],log:[]}:G.find(x=>x.id===id);
+  const isNew=id==="new";const g=isNew?{id:uid(),strings:{},custom:[],log:[],settings:[]}:G.find(x=>x.id===id);
   if(!g){location.hash="#/";return}
+  pendingCover=null;
   const keys=[...new Set(G.flatMap(x=>(x.custom||[]).map(c=>c.k)).filter(Boolean))];
   const inp=(k,l,v,extra="")=>`<div class="f"><label for="f_${k}">${l}</label><input id="f_${k}" name="${k}" value="${esc(v)}" ${extra}></div>`;
-  $("#app").innerHTML=`<form id="ef" class="mt" autocomplete="off">
-   <section class="plate"><h3>${isNew?"New guitar":"Edit guitar"}</h3>
+  $("#app").innerHTML=`<form id="ef" autocomplete="off">
+   ${isNew?`<section class="fr shot"><span class="ft">${dots("Photo")}</span>
+    <div class="pic" id="shotPic">${ICON_GTR}</div><div class="row">${photoBtns("Photo")}</div></section>`:""}
+   <section class="fr"><span class="ft">${dots(isNew?"New guitar":"Edit guitar")}</span>
     ${inp("name","Nickname (optional)",g.name,'placeholder="e.g. Black Strat"')}
     <div class="two">${inp("brand","Brand",g.brand)}${inp("model","Model",g.model)}</div>
     <div class="two">${inp("year","Year",g.year,'inputmode="numeric"')}${inp("serial","Serial no.",g.serial)}</div>
     ${inp("owner",S.tech?"Owner / customer":"Owner (optional)",g.owner)}
    </section>
-   <section class="plate mt"><h3>Strings</h3>
-    <div class="two">${inp("s_gauge","Gauge",g.strings?.gauge,'placeholder="10-46"')}${inp("s_brand","Brand",g.strings?.brand,'placeholder="e.g. Ernie Ball"')}</div>
+   <section class="fr"><span class="ft">${dots("Strings")}</span>
+    <div class="two">${inp("s_gauge","Gauge",g.strings?.gauge,'placeholder="10-46"')}${inp("s_brand","Brand",g.strings?.brand,'placeholder="e.g. Ernie Ball Regular Slinky"')}</div>
     ${inp("s_changed","Last changed",g.strings?.changed,'type="date"')}
    </section>
-   <section class="plate mt"><h3>Specs</h3>
+   <section class="fr"><span class="ft">${dots("Specs")}</span>
     ${FIELDS.slice(4).map(([k,l])=>inp(k,l,g[k])).join("")}
     <div class="lbl" style="margin:6px 0 8px">Own fields</div>
     <div id="cfs">${(g.custom||[]).map(c=>cfRow(c.k,c.v)).join("")}</div>
     <datalist id="keysL">${keys.map(k=>`<option value="${esc(k)}">`).join("")}</datalist>
-    <button type="button" class="btn sm" id="addCf">+ Field</button>
+    <button type="button" class="b sm" id="addCf">${lbl("+ Field",11)}</button>
     <div class="f mt"><label for="f_notes">Notes</label><textarea id="f_notes" name="notes">${esc(g.notes)}</textarea></div>
    </section>
-   ${isNew?"":`<div class="row mt"><button type="button" class="btn danger" id="delG">Delete guitar</button></div>`}
+   ${isNew?"":`<div class="row mt"><button type="button" class="b red" id="delG">${lbl("Delete guitar",12)}</button></div>`}
   </form>`;
-  wireCombos();
+  wireCombos({brand:CB.gbrand,model:CB.gmodel,owner:CB.owner,tuning:CB.tuning,scale:CB.scale,pickups:CB.pickups,s_brand:CB.sbrand,s_gauge:CB.gauge});
+  if(isNew)wirePhotoBtns(async files=>{pendingCover=await shrink(files[0]);const el=$("#shotPic");if(!el)return;
+    el.style.backgroundImage=`url(${blobURL(pendingCover)})`;el.innerHTML="";toast("Photo ready")});
   $("#addCf").onclick=()=>$("#cfs").insertAdjacentHTML("beforeend",cfRow("",""));
-  $("#cfs").onclick=e=>{if(e.target.dataset.rm!=null)e.target.closest(".cf").remove()};
+  $("#cfs").onclick=e=>{if(e.target.closest("[data-rm]"))e.target.closest(".cf").remove()};
   const save=async()=>{const f=new FormData($("#ef"));
     for(const [k] of FIELDS)g[k]=(f.get(k)||"").trim();
     g.name=(f.get("name")||"").trim();g.owner=(f.get("owner")||"").trim();g.notes=(f.get("notes")||"").trim();
     g.strings={gauge:f.get("s_gauge").trim(),brand:f.get("s_brand").trim(),changed:f.get("s_changed")};
     g.custom=[...document.querySelectorAll(".cf")].map(r=>({k:r.children[0].value.trim(),v:r.children[1].value.trim()})).filter(c=>c.k||c.v);
+    if(pendingCover){const p={id:uid(),gid:g.id,date:today(),note:"",blob:pendingCover};await put("photos",p);g.coverId=p.id;pendingCover=null}
     await put("guitars",g);await load();location.hash="#/g/"+g.id};
   $("#ef").onsubmit=e=>{e.preventDefault();save()};
-  if(!isNew)$("#delG").onclick=async()=>{if(!confirmDo(`Delete "${gname(g)}" with all photos and log entries?`))return;
+  if(!isNew)$("#delG").onclick=async()=>{if(!ask(`Delete "${gname(g)}" with all photos, amp settings and log entries?`))return;
     for(const p of await photosOf(g.id))await del("photos",p.id);await del("guitars",g.id);await load();location.hash="#/"};
-  bar(`<button class="btn" onclick="history.back()">Cancel</button><span class="sp"></span><button class="btn lit" id="saveB">Save</button>`);
+  bar(`<button class="b" onclick="history.back()">${lbl("Cancel",12)}</button><span style="flex:1"></span><button class="b p" id="saveB">${lbl("Save",13)}</button>`);
   $("#saveB").onclick=save}
+function cfRow(k,v){return `<div class="cf"><input value="${esc(k)}" placeholder="Field, e.g. Nut" list="keysL"><input value="${esc(v)}" placeholder="Value, e.g. bone"><button type="button" class="b sm red ic" data-rm aria-label="Remove field">${dots("X",10)}</button></div>`}
+
+/* ---------- amp setting edit ---------- */
+function setEdit(gid,sid){
+  const g=G.find(x=>x.id===gid);if(!g){location.hash="#/";return}
+  const isNew=sid==="new";
+  const s=isNew?{id:uid(),knobs:{},chain:[]}:JSON.parse(JSON.stringify((g.settings||[]).find(x=>x.id===sid)||{}));
+  if(!s.id){location.hash="#/g/"+gid;return}
+  s.knobs=s.knobs||{};s.chain=s.chain||[];
+  const amp=R.find(r=>r.id===s.ampId);
+  $("#app").innerHTML=`<form id="sf" autocomplete="off" onsubmit="return false">
+   <section class="fr pu"><span class="ft">${dots(isNew?"New amp setting":"Amp setting")}</span>
+    <div class="muted" style="margin-bottom:10px">${esc(gname(g))}</div>
+    <div class="f"><label for="f_amp">Amp / modeler / plugin</label><input id="f_amp" value="${esc(amp?rname(amp):"")}" placeholder="e.g. Marshall JCM800 2203 or Neural DSP Archetype: Plini X"></div>
+    <div class="two"><div class="f"><label for="f_sname">Sound name</label><input id="f_sname" value="${esc(s.name)}" placeholder="Clean, Crunch, Lead …"></div>
+     <div class="f"><label for="f_ch">Channel / preset</label><input id="f_ch" value="${esc(s.channel)}" placeholder="e.g. Ch 2, preset 14B"></div></div>
+    <div class="two"><div class="f"><label for="f_pu">Guitar: pickup / volume / tone</label><input id="f_pu" value="${esc(s.pickup)}" placeholder="e.g. Bridge, vol 8, tone 10"></div>
+     <div class="f"><label for="f_cab">Cab / IR / mic</label><input id="f_cab" value="${esc(s.cab)}" placeholder="e.g. 4x12 V30, SM57 off-axis"></div></div>
+   </section>
+   <section class="fr pu"><span class="ft">${dots("Knobs 0-10")}</span><div class="ked" id="ked"></div>
+    <div class="muted mt" style="font-size:15px">Knob names come from the amp in your rig – change them there.</div></section>
+   <section class="fr pu"><span class="ft">${dots("Pedals - signal order")}</span>
+    <div id="chainEd"></div>
+    <div class="row" style="align-items:stretch"><div style="flex:1 1 220px"><input id="f_ped" placeholder="Add pedal, e.g. Ibanez TS9 Tube Screamer"></div><button type="button" class="b pu" id="addPed">${lbl("Add",12)}</button></div>
+   </section>
+   <section class="fr pu"><span class="ft">${dots("Notes")}</span><textarea id="f_snotes" placeholder="e.g. a little less gain live, boost for solos">${esc(s.notes)}</textarea></section>
+   ${isNew?"":`<div class="row mt"><button type="button" class="b red" id="delS">${lbl("Delete setting",12)}</button></div>`}
+  </form>`;
+  const drawKnobs=()=>{const v=$("#f_amp").value;const r=findGear(v);const names=knobNames(r||{type:guessType(v)}).slice();
+    for(const k of Object.keys(s.knobs))if(!names.includes(k))names.push(k);
+    $("#ked").innerHTML=names.map(k=>{const v=s.knobs[k];return `<div data-k="${esc(k)}">${knob(k,v??0)}
+      <input type="range" min="0" max="10" step="0.5" value="${v??0}" aria-label="${esc(k)}" ${v==null?'style="opacity:.45"':""}></div>`}).join("")};
+  $("#ked").oninput=e=>{const w=e.target.closest("[data-k]");if(!w)return;const k=w.dataset.k;s.knobs[k]=+e.target.value;e.target.style.opacity=1;
+    w.querySelector(".knob").outerHTML=knob(k,s.knobs[k])};
+  const drawChain=()=>{$("#chainEd").innerHTML=s.chain.map((c,i)=>`<div class="chainrow" data-i="${i}"><span class="pd">${i+1}</span>
+     <div><div class="nm">${esc(rname(R.find(r=>r.id===c.id)))}</div><input value="${esc(c.note)}" placeholder="e.g. Drive 9 o'clock, Level 2 o'clock" data-note></div>
+     <button type="button" class="b sm ic" data-mv="-1" aria-label="Earlier">${dots("<",10)}</button><button type="button" class="b sm ic" data-mv="1" aria-label="Later">${dots(">",10)}</button>
+     <button type="button" class="b sm red ic" data-rmc aria-label="Remove">${dots("X",10)}</button></div>`).join("")||`<div class="muted" style="margin-bottom:10px">No pedals – straight into the amp.</div>`};
+  $("#chainEd").oninput=e=>{if(e.target.dataset.note!=null)s.chain[+e.target.closest("[data-i]").dataset.i].note=e.target.value};
+  $("#chainEd").onclick=e=>{const row=e.target.closest("[data-i]");if(!row)return;const i=+row.dataset.i;
+    const mv=e.target.closest("[data-mv]");if(mv){const j=i+(+mv.dataset.mv);if(j<0||j>=s.chain.length)return;[s.chain[i],s.chain[j]]=[s.chain[j],s.chain[i]];drawChain()}
+    if(e.target.closest("[data-rmc]")){s.chain.splice(i,1);drawChain()}};
+  const addPed=async()=>{const v=$("#f_ped").value.trim();if(!v)return;$("#f_ped").value="";const r=await ensureGear(v,"pedal");s.chain.push({id:r.id,note:""});drawChain()};
+  $("#addPed").onclick=addPed;
+  wireCombos({amp:CB.ampAll,ped:CB.pedAll});
+  $("#f_ped").addEventListener("change",addPed);
+  $("#f_amp").addEventListener("change",drawKnobs);
+  drawKnobs();drawChain();
+  const save=async()=>{const an=$("#f_amp").value.trim();if(!an){toast("Choose an amp");$("#f_amp").focus();return}
+    const r=await ensureGear(an,"amp");
+    Object.assign(s,{ampId:r.id,name:$("#f_sname").value.trim(),channel:$("#f_ch").value.trim(),pickup:$("#f_pu").value.trim(),cab:$("#f_cab").value.trim(),notes:$("#f_snotes").value.trim()});
+    g.settings=g.settings||[];const i=g.settings.findIndex(x=>x.id===s.id);if(i<0)g.settings.push(s);else g.settings[i]=s;
+    await put("guitars",g);await load();location.hash="#/g/"+gid};
+  if(!isNew)$("#delS").onclick=async()=>{if(!ask("Delete this amp setting?"))return;g.settings=g.settings.filter(x=>x.id!==s.id);await put("guitars",g);await load();location.hash="#/g/"+gid};
+  bar(`<button class="b" onclick="history.back()">${lbl("Cancel",12)}</button><span style="flex:1"></span><button class="b p pu" id="saveS">${lbl("Save",13)}</button>`);
+  $("#saveS").onclick=save}
+
+/* gear lookup: an existing rig item, or a new one from the name */
+const norm=v=>String(v||"").trim().toLowerCase();
+const findGear=v=>R.find(r=>norm(rname(r))===norm(v));
+function guessType(v){const n=norm(v);for(const t of ["soft","multi","amp","pedal"]){const c=CAT[CATKEY[t]]||{};
+  for(const [b,ms] of Object.entries(c))for(const m of ms)if(norm(b+" "+m)===n)return t}return null}
+function splitBrand(v,t){const c=CAT[CATKEY[t]]||{};const b=Object.keys(c).sort((x,y)=>y.length-x.length).find(b=>norm(v).startsWith(norm(b)+" "));
+  return b?{brand:b,model:v.trim().slice(b.length).trim(),name:""}:{brand:"",model:"",name:v.trim()}}
+async function ensureGear(v,fallback){let r=findGear(v);if(r)return r;const t=guessType(v)||fallback;
+  r={id:uid(),type:t,...splitBrand(v,t),knobs:[],notes:""};await put("rig",r);R.push(r);return r}
+
+/* ---------- rig ---------- */
+function useCount(id){let n=0;for(const g of G)for(const s of g.settings||[])if(s.ampId===id||(s.chain||[]).some(c=>c.id===id))n++;return n}
+function rig(){
+  $("#app").innerHTML=Object.entries(TYPES).map(([t,title])=>{const items=R.filter(r=>r.type===t).sort((a,b)=>rname(a).localeCompare(rname(b)));
+    return `<section class="fr ${t==="pedal"?"pu":""}"><span class="ft">${dots(title)}</span>
+     ${items.map(r=>{const n=useCount(r.id);return `<a class="gear" href="#/gear/${r.id}"><b>${esc(rname(r))}</b><span>${n?n+" setting"+(n>1?"s":""):""}</span></a>`}).join("")||`<div class="muted">Nothing yet.</div>`}
+     <div class="row mt"><a class="b sm ${t==="pedal"?"pu":""}" href="#/gearedit/new/${t}">${lbl("+ "+TYPE1[t],11)}</a></div></section>`}).join("")+
+    `<p class="muted mt">Your rig: every amp, modeler, plugin and pedal you own. Amp settings on each guitar link to it – open an amp to see which guitar sounds how on it.</p>`;
+  bar(`<span style="flex:1"></span><a class="b p" href="#/gearedit/new/amp">${lbl("+ Add gear",13)}</a>`)}
+function gear(id){
+  const r=R.find(x=>x.id===id);if(!r){location.hash="#/rig";return}
+  const uses=[];for(const g of G)for(const s of g.settings||[])if(s.ampId===id||(s.chain||[]).some(c=>c.id===id))uses.push([g,s]);
+  $("#app").innerHTML=`<h1 class="title">${esc(rname(r))}</h1><div class="muted">${TYPE1[r.type]||""}${r.name&&r.brand?" · "+esc(r.brand+" "+r.model):""}</div>
+   ${r.type!=="pedal"?`<section class="fr pu"><span class="ft">${dots("Knobs")}</span><div class="muted">${esc(knobNames(r).join(" · "))}</div></section>`:""}
+   ${r.notes?`<section class="fr"><span class="ft">${dots("Notes")}</span><div style="white-space:pre-wrap">${esc(r.notes)}</div></section>`:""}
+   <section class="fr pu"><span class="ft">${dots("Used with")}</span>
+    ${uses.map(([g,s])=>`<a class="set" style="display:block;color:inherit;text-decoration:none" href="#/g/${g.id}"><h4>${esc(gname(g))}${s.name?` <span style="color:var(--pu)">· ${esc(s.name)}</span>`:""}</h4>
+      ${s.ampId===id?`<div class="knobs">${Object.entries(s.knobs||{}).map(([k,v])=>knob(k,v)).join("")}</div>`:`<div class="sm">${esc((s.chain.find(c=>c.id===id)||{}).note||"in the chain")} → ${esc(rname(R.find(x=>x.id===s.ampId)))}</div>`}</a>`).join("")||`<div class="muted">No guitar uses it yet. Add an amp setting on a guitar.</div>`}
+   </section>`;
+  bar(`<a class="b" href="#/rig">${lbl("< Rig",12)}</a><span style="flex:1"></span><a class="b p" href="#/gearedit/${id}">${lbl("Edit",12)}</a>`)}
+function gearEdit(id,type){
+  const isNew=id==="new";const r=isNew?{id:uid(),type:TYPES[type]?type:"amp",brand:"",model:"",name:"",knobs:[],notes:""}:{...R.find(x=>x.id===id)};
+  if(!r.id){location.hash="#/rig";return}
+  $("#app").innerHTML=`<form id="gf" autocomplete="off" onsubmit="return false"><section class="fr"><span class="ft">${dots(isNew?"New gear":"Edit gear")}</span>
+   <div class="chips" id="types">${Object.keys(TYPES).map(t=>`<button type="button" class="b sm ${r.type===t?"on":""}" data-t="${t}">${lbl(TYPE1[t],11)}</button>`).join("")}</div>
+   <div class="two"><div class="f"><label for="f_brand">Brand</label><input id="f_brand" value="${esc(r.brand)}"></div>
+    <div class="f"><label for="f_model">Model</label><input id="f_model" value="${esc(r.model)}"></div></div>
+   <div class="f"><label for="f_gname">Own name (optional)</label><input id="f_gname" value="${esc(r.name)}" placeholder="e.g. Rehearsal room Marshall"></div>
+   <div class="f"><label for="f_knobs">Knobs (comma separated)</label><input id="f_knobs" value="${esc(knobNames(r).join(", "))}"></div>
+   <div class="f"><label for="f_gnotes">Notes</label><textarea id="f_gnotes" placeholder="e.g. tubes changed 2025, bias 35 mA, footswitch layout">${esc(r.notes)}</textarea></div>
+  </section>${isNew?"":`<div class="row mt"><button type="button" class="b red" id="delR">${lbl("Delete",12)}</button></div>`}</form>`;
+  $("#types").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;const before=KNOBS[r.type];r.type=b.dataset.t;
+    document.querySelectorAll("[data-t]").forEach(x=>x.classList.toggle("on",x.dataset.t===r.type));
+    if($("#f_knobs").value===before||!$("#f_knobs").value)$("#f_knobs").value=KNOBS[r.type]};
+  wireCombos({brand:()=>CB.gearBrand(r.type),model:()=>CB.gearModel(r.type,$("#f_brand").value)});
+  const save=async()=>{r.brand=$("#f_brand").value.trim();r.model=$("#f_model").value.trim();r.name=$("#f_gname").value.trim();r.notes=$("#f_gnotes").value.trim();
+    r.knobs=$("#f_knobs").value.split(",").map(x=>x.trim()).filter(Boolean);if(r.knobs.join(", ")===KNOBS[r.type])r.knobs=[];
+    if(rname(r)==="Untitled"){toast("Enter a name");return}
+    await put("rig",r);await load();location.hash="#/gear/"+r.id};
+  if(!isNew)$("#delR").onclick=async()=>{const n=useCount(r.id);if(!ask(n?`Used in ${n} amp setting(s). Delete anyway?`:"Delete this gear?"))return;
+    for(const g of G){let ch=false;for(const s of g.settings||[]){const l=(s.chain||[]).length;s.chain=(s.chain||[]).filter(c=>c.id!==r.id);if(s.chain.length!==l)ch=true}
+      if((g.settings||[]).some(s=>s.ampId===r.id)){g.settings=g.settings.filter(s=>s.ampId!==r.id);ch=true}if(ch)await put("guitars",g)}
+    await del("rig",r.id);await load();location.hash="#/rig"};
+  bar(`<button class="b" onclick="history.back()">${lbl("Cancel",12)}</button><span style="flex:1"></span><button class="b p" id="saveR">${lbl("Save",13)}</button>`);
+  $("#saveR").onclick=save}
+
 /* ---------- dropdowns (pick from the list or type freely) ---------- */
-const CAT=window.CATALOG||{guitars:{},stringBrands:{},gauges:[],tunings:[],scales:[],pickups:{}};
-const flat=o=>Object.entries(o).flatMap(([b,m])=>m.length?m.map(x=>b+" "+x):[b]);
+const CAT=window.CATALOG||{};
+const flat=o=>Object.entries(o||{}).flatMap(([b,m])=>m.length?m.map(x=>b+" "+x):[b]);
 const used=k=>G.map(g=>k.startsWith("s_")?g.strings?.[k.slice(2)]:g[k]).filter(Boolean);
-const uniq=a=>[...new Set(a)];
-function brandKey(v){v=v.trim().toLowerCase();return Object.keys(CAT.guitars).find(b=>b.toLowerCase()===v)}
-function wireCombos(){
-  const src={
-    brand:()=>uniq([...used("brand"),...Object.keys(CAT.guitars)]).sort((a,b)=>a.localeCompare(b)),
-    model:()=>{const b=brandKey($("#f_brand").value);const own=G.filter(g=>!b||brandKey(g.brand||"")===b).map(g=>g.model).filter(Boolean);
-      return uniq([...own,...(b?CAT.guitars[b]:flat(CAT.guitars))])},
-    owner:()=>uniq(used("owner")).sort(),
-    tuning:()=>uniq([...CAT.tunings,...used("tuning")]),
-    scale:()=>uniq([...CAT.scales,...used("scale")]),
-    pickups:()=>uniq([...used("pickups"),...flat(CAT.pickups)]),
-    s_brand:()=>uniq([...used("s_brand"),...flat(CAT.stringBrands)]),
-    s_gauge:()=>uniq([...CAT.gauges,...used("s_gauge")])};
-  for(const k in src){const i=$("#f_"+k);if(i)combo(i,src[k])}
-}
-let openMenu=null;
+const uniq=a=>[...new Set(a.filter(Boolean))];
+const keyOf=(o,v)=>Object.keys(o||{}).find(b=>norm(b)===norm(v));
+const CB={
+  gbrand:()=>uniq([...used("brand"),...Object.keys(CAT.guitars)]).sort((a,b)=>a.localeCompare(b)),
+  gmodel:()=>{const b=$("#f_brand").value.trim();const k=keyOf(CAT.guitars,b);const own=G.filter(g=>!b||norm(g.brand)===norm(b)).map(g=>g.model);
+    return uniq([...own,...(k?CAT.guitars[k]:b?[]:flat(CAT.guitars))])},
+  owner:()=>uniq(used("owner")).sort(),
+  tuning:()=>uniq([...CAT.tunings,...used("tuning")]),
+  scale:()=>uniq([...CAT.scales,...used("scale")]),
+  pickups:()=>uniq([...used("pickups"),...flat(CAT.pickups)]),
+  sbrand:()=>uniq([...used("s_brand"),...flat(CAT.stringBrands)]),
+  gauge:()=>uniq([...CAT.gauges,...used("s_gauge")]),
+  ampAll:()=>uniq([...R.filter(r=>r.type!=="pedal").map(rname),...flat(CAT.amps),...flat(CAT.multi),...flat(CAT.software)]),
+  pedAll:()=>uniq([...R.filter(r=>r.type==="pedal"||r.type==="multi").map(rname),...flat(CAT.pedals),...flat(CAT.multi)]),
+  gearBrand:t=>uniq([...R.filter(r=>r.type===t).map(r=>r.brand),...Object.keys(CAT[CATKEY[t]]||{})]).sort((a,b)=>a.localeCompare(b)),
+  gearModel:(t,b)=>{const c=CAT[CATKEY[t]]||{};const k=keyOf(c,b);return uniq([...R.filter(r=>r.type===t&&(!b||norm(r.brand)===norm(b))).map(r=>r.model),...(k?c[k]:b?[]:flat(c))])}};
+function wireCombos(map){for(const k in map){const i=$("#f_"+k);if(i)combo(i,map[k])}}
+const menus=new Set();function closeMenus(){[...menus].forEach(f=>f())}
 function combo(input,opts){
   const w=document.createElement("div");w.className="combo";input.replaceWith(w);w.append(input);input.setAttribute("autocomplete","off");
-  const b=document.createElement("button");b.type="button";b.className="btn dd";b.textContent="▾";b.setAttribute("aria-label","Show list");w.append(b);
+  const b=document.createElement("button");b.type="button";b.className="b dd";b.setAttribute("aria-label","Show list");
+  b.innerHTML=`<svg width="14" height="9" viewBox="0 0 14 9" style="filter:drop-shadow(0 0 2px currentColor)"><path d="M1 1l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none"/></svg>`;w.append(b);
   let m=null;
-  const close=()=>{if(m){m.remove();m=null;openMenu=null}};
-  const show=(all)=>{if(openMenu&&openMenu!==close)openMenu();openMenu=close;
-    const q=all?"":input.value.trim().toLowerCase();
-    const words=q.split(/\s+/).filter(Boolean);
+  const close=()=>{if(m){m.remove();m=null}menus.delete(close)};
+  const show=all=>{closeMenus();menus.add(close);
+    const words=(all?"":input.value).trim().toLowerCase().split(/\s+/).filter(Boolean);
     const list=opts().filter(o=>words.every(x=>o.toLowerCase().includes(x))).slice(0,250);
     if(!m){m=document.createElement("div");m.className="menu";w.append(m)}
     m.innerHTML=list.length?list.map(o=>`<div data-v="${esc(o)}">${hl(o,words)}</div>`).join(""):`<div class="none">No match – just type it in</div>`};
-  m=null;
   b.addEventListener("mousedown",e=>e.preventDefault());
   b.onclick=()=>{if(m)close();else{show(true);input.focus()}};
   input.addEventListener("input",()=>show(false));
   input.addEventListener("focus",()=>{if(!m)show(!input.value)});
-  input.addEventListener("blur",()=>setTimeout(close,150));
+  input.addEventListener("blur",()=>setTimeout(close,160));
+  input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();close();input.dispatchEvent(new Event("change",{bubbles:true}))}});
   w.addEventListener("mousedown",e=>{if(e.target.closest(".menu"))e.preventDefault()});
   w.addEventListener("click",e=>{const d=e.target.closest("[data-v]");if(!d)return;input.value=d.dataset.v;close();
     input.dispatchEvent(new Event("change",{bubbles:true}));input.blur()})}
-function hl(o,words){let h=esc(o);for(const x of words){if(!x)continue;h=h.replace(new RegExp("("+x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig"),"<b>$1</b>")}return h}
-function cfRow(k,v){return `<div class="cf"><input value="${esc(k)}" placeholder="Field, e.g. Nut" list="keysL"><input value="${esc(v)}" placeholder="Value, e.g. bone"><button type="button" class="btn sm" data-rm aria-label="Remove field">✕</button></div>`}
+function hl(o,words){let h=esc(o);for(const x of words){const e=esc(x).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");h=h.replace(new RegExp("("+e+")(?![^<]*>)","ig"),"<b>$1</b>")}return h}
 
-/* ---------- settings ---------- */
+/* ---------- phone camera via QR (the computer shows a code, the phone sends the photo straight over) ---------- */
+const LIB={peer:"https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js",qr:"https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"};
+function loadJS(u){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${u}"]`))return res();const s=document.createElement("script");s.src=u;s.onload=res;s.onerror=()=>rej(new Error("offline"));document.head.append(s)})}
+async function phoneQR(cb){
+  const o=document.createElement("div");o.className="ov";o.style.alignItems="center";o.style.overflow="auto";
+  o.innerHTML=`<div class="row" style="width:100%"><span style="flex:1"></span><button class="b" data-x>${lbl("Close",12)}</button></div>
+   <div style="margin-top:10px;color:var(--cy)">${dots("Scan with your phone",16)}</div>
+   <div class="qr" id="qrBox"><div style="height:250px;display:grid;place-items:center;color:#000">…</div></div>
+   <p class="muted" style="text-align:center;max-width:420px">The camera opens on the phone. Take the photo, tap SEND – it lands right here. Keep this window open. Both devices need internet.</p>
+   <div id="qrStat" style="color:var(--pu);min-height:20px"></div>`;
+  document.body.append(o);let peer;const close=()=>{try{peer&&peer.destroy()}catch(e){}o.remove()};o.querySelector("[data-x]").onclick=close;
+  const stat=h=>{const e=o.querySelector("#qrStat");if(e)e.innerHTML=h};
+  try{await Promise.all([loadJS(LIB.peer),loadJS(LIB.qr)]);
+    peer=new Peer();
+    peer.on("open",id=>{const url=location.origin+location.pathname+"#/snap/"+id;const qr=qrcode(0,"M");qr.addData(url);qr.make();
+      o.querySelector("#qrBox").innerHTML=qr.createSvgTag({cellSize:6,margin:2,scalable:true});stat(dots("Waiting for the phone",11))});
+    peer.on("connection",conn=>{stat(dots("Phone connected",11));
+      conn.on("data",async d=>{if(!d||d.type!=="photo")return;const blob=new Blob([d.data],{type:d.mime||"image/jpeg"});
+        await cb([new File([blob],"phone.jpg",{type:blob.type})]);conn.send({ok:true});stat(dots("Photo received",11))})});
+    peer.on("error",e=>stat("Connection problem: "+esc(e.type||e.message)+". Close and try again."));
+  }catch(e){o.querySelector("#qrBox").innerHTML=`<div style="color:#000;padding:20px;text-align:center">No internet – the phone link needs a connection. Camera and gallery work offline.</div>`}}
+function snap(id){
+  let blob=null,conn=null;
+  $("#app").innerHTML=`<section class="fr"><span class="ft">${dots("Phone camera")}</span>
+   <div class="pic" id="snapPic">${ICON_GTR}</div>
+   <div class="row mt"><button class="b p" id="takeB">${lbl("Take photo",13)}</button><button class="b" id="galB">${lbl("Gallery",12)}</button></div>
+   <p class="muted">The photo goes straight to FR3TL0G on the computer that showed the code.</p><div id="snapStat" style="color:var(--pu)"></div></section>`;
+  bar(`<a class="b" href="#/">${lbl("Open app",12)}</a><span style="flex:1"></span><button class="b p pu hide" id="sendB">${lbl("Send",13)}</button>`);
+  const got=async files=>{blob=await shrink(files[0]);$("#snapPic").style.backgroundImage=`url(${blobURL(blob)})`;$("#snapPic").innerHTML="";$("#sendB").classList.remove("hide")};
+  $("#takeB").onclick=()=>pick(true,got);$("#galB").onclick=()=>pick(false,got);
+  $("#sendB").onclick=async()=>{const st=$("#snapStat");st.innerHTML=dots("Connecting",11);
+    try{await loadJS(LIB.peer);
+      const go=async()=>{const buf=await blob.arrayBuffer();conn.send({type:"photo",mime:"image/jpeg",data:buf});st.innerHTML=dots("Sending",11)};
+      if(conn&&conn.open)return go();
+      const peer=new Peer();peer.on("error",e=>st.textContent="Connection problem: "+(e.type||e.message));
+      peer.on("open",()=>{conn=peer.connect(id,{reliable:true});conn.on("open",go);
+        conn.on("data",d=>{if(d&&d.ok){st.innerHTML=dots("Sent - take another",11);toast("Sent")}})})}
+    catch(e){st.textContent="No internet connection."}}}
+
+/* ---------- setup ---------- */
 function settings(){
-  $("#app").innerHTML=`<section class="plate mt"><h3>Settings</h3>
-   <div class="f" style="display:flex;flex-direction:column;gap:6px"><span class="lbl">Strings due after (days)</span>
-    <input id="wd" type="number" min="7" max="730" value="${S.warnDays}" inputmode="numeric" style="max-width:140px"></div>
-   <div class="row mt"><button class="btn ${S.tech?"lit":""}" id="techB">Tech mode ${S.tech?"ON":"OFF"}</button>
-    <span class="muted">Group guitars by owner / customer.</span></div>
+  $("#app").innerHTML=`<section class="fr"><span class="ft">${dots("Settings")}</span>
+   <div class="f"><span class="lbl">Strings due after (days)</span><input id="wd" type="number" min="7" max="730" value="${S.warnDays}" inputmode="numeric" style="max-width:150px"></div>
+   <div class="row mt"><button class="b ${S.tech?"on":""}" id="techB">${lbl("Tech mode "+(S.tech?"on":"off"),12)}</button><span class="muted">Group guitars by owner / customer.</span></div>
   </section>
-  <section class="plate mt"><h3>Backup</h3>
-   <p class="muted" style="margin-top:0">Everything is stored on this device only. Export a backup now and then – it includes all photos.</p>
-   <div class="row"><button class="btn" id="expB">Export backup</button><button class="btn" id="impB">Import backup</button></div>
+  <section class="fr"><span class="ft">${dots("Backup")}</span>
+   <p class="muted" style="margin-top:0">Everything is stored on this device only. Export a backup now and then – it includes all photos, your rig and amp settings.</p>
+   <div class="row"><button class="b" id="expB">${lbl("Export",12)}</button><button class="b" id="impB">${lbl("Import",12)}</button></div>
   </section>
-  <section class="plate mt"><h3>About</h3>
-   <p class="muted" style="margin:0">FR3TL0G by SWTDR34MZ · free · works offline. Install it: browser menu → “Add to Home Screen”.<br>
+  <section class="fr"><span class="ft">${dots("About")}</span>
+   <p class="muted" style="margin:0">FR3TL0G by SWTDR34MZ · free · works offline. Install it on the phone: browser menu → “Add to Home Screen”.<br>
    <a href="https://swtdr34mz-afk.github.io" target="_blank" rel="noopener">swtdr34mz-afk.github.io</a></p>
   </section>`;
   $("#wd").onchange=e=>{S.warnDays=Math.max(7,Math.min(730,+e.target.value||90));saveS()};
   $("#techB").onclick=()=>{S.tech=!S.tech;saveS();settings()};
   $("#expB").onclick=exportAll;
-  $("#impB").onclick=()=>{const i=$("#importPick");i.value="";i.onchange=()=>i.files[0]&&importAll(i.files[0]);i.click()};
-  bar(`<button class="btn" onclick="location.hash='#/'">← Back</button>`)}
+  $("#impB").onclick=()=>{const i=$("#pickJson");i.value="";i.onchange=()=>i.files[0]&&importAll(i.files[0]);i.click()};
+  bar("")}
 const b2d=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
 async function exportAll(){
-  const ph=await getAll("photos");const out={app:"FR3TL0G",version:1,date:today(),guitars:await getAll("guitars"),
+  const ph=await getAll("photos");const out={app:"FR3TL0G",version:2,date:today(),guitars:await getAll("guitars"),rig:await getAll("rig"),
     photos:await Promise.all(ph.map(async p=>({...p,blob:undefined,data:await b2d(p.blob)})))};
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:"application/json"}));
   a.download=`fr3tl0g-backup-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 async function importAll(file){
   try{const j=JSON.parse(await file.text());if(j.app!=="FR3TL0G")throw 0;
     for(const g of j.guitars||[])await put("guitars",g);
+    for(const r of j.rig||[])await put("rig",r);
     for(const p of j.photos||[]){const blob=await (await fetch(p.data)).blob();const {data,...rest}=p;await put("photos",{...rest,blob})}
-    await load();toast(`Imported ${j.guitars.length} guitars`);location.hash="#/"}
+    await load();toast(`Imported ${(j.guitars||[]).length} guitars`);location.hash="#/"}
   catch(e){toast("Not a FR3TL0G backup")}}
 
-function bar(h){$("#bar").innerHTML=h.replace('<span class="sp"></span>','<span style="flex:1"></span>')}
-
 /* ---------- start ---------- */
+$("#logo").innerHTML=dots("FR3TL0G",22);$("#maker").innerHTML=dots("SWTDR34MZ",9);
 (async()=>{db=await openDB();await load();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});

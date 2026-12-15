@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FR3TL0G – Guitar Logbook</title>
+<meta name="description" content="FR3TL0G – a logbook for all your guitars: strings, setup, pickups, wiring photos and service history. Works offline, data stays on your device.">
+<meta name="theme-color" content="#0b0d10">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{
+  --glow:#2de2ff; --glow2:#9ff3ff; --warn:#ffb340; --due:#ff4d5e;
+  --ink:#e9eef2; --dim:#9aa6b0; --faint:#66717b;
+  --panel:#15181c; --plate:#0d0f12; --edge:#262b31;
+  --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  color:var(--ink);font:500 16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background-color:#121417;
+  /* powder coat: fine structure + soft studio lamp from the left, part of the material */
+  background-image:
+    radial-gradient(120% 70% at -10% 8%, rgba(200,225,240,.10), rgba(200,225,240,.035) 40%, transparent 70%),
+    radial-gradient(60% 40% at 105% 100%, rgba(0,0,0,.45), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-attachment:fixed;
+  padding-bottom:calc(90px + env(safe-area-inset-bottom));
+}
+/* dust only on the panel between components */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.55;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cg fill='%23cfd6dc'%3E%3Ccircle cx='31' cy='54' r='.7' opacity='.35'/%3E%3Ccircle cx='212' cy='18' r='.5' opacity='.3'/%3E%3Ccircle cx='388' cy='141' r='.8' opacity='.25'/%3E%3Ccircle cx='97' cy='301' r='.6' opacity='.3'/%3E%3Ccircle cx='260' cy='377' r='.5' opacity='.35'/%3E%3Ccircle cx='333' cy='260' r='.6' opacity='.2'/%3E%3Ccircle cx='150' cy='170' r='.4' opacity='.3'/%3E%3C/g%3E%3Cellipse cx='300' cy='90' rx='36' ry='18' fill='%23fff' opacity='.012'/%3E%3C/svg%3E")}
+a{color:var(--glow)}
+.wrap{max-width:980px;margin:0 auto;padding:0 14px}
+
+/* header */
+header{position:sticky;top:0;z-index:20;padding:calc(10px + env(safe-area-inset-top)) 0 10px;
+  background:linear-gradient(#0b0d10f2,#0b0d10d9);backdrop-filter:blur(8px);border-bottom:1px solid #000;box-shadow:0 1px 0 #ffffff0d}
+.hrow{display:flex;align-items:center;gap:10px}
+.logo{font:800 22px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.06em;color:#f2f5f7;
+  transform:rotate(-.6deg);padding:6px 10px 5px;border-radius:4px;background:linear-gradient(#e9e6dc,#d6d2c6);color:#14171a;
+  box-shadow:0 1px 0 #fff6 inset,0 1px 2px #000a,1px 2px 0 #0006}
+.logo small{font-size:10px;letter-spacing:.14em;margin-left:6px;opacity:.7}
+.sp{flex:1}
+
+/* rubber buttons, glow from inside when lit */
+.btn{appearance:none;border:0;cursor:pointer;font:700 14px/1 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;
+  color:#d9e1e7;padding:12px 14px;border-radius:9px;
+  background:
+    radial-gradient(circle at 50% 40%, #ffffff10 0 1px, transparent 1.4px) 0 0/5px 5px,
+    linear-gradient(#2a2f35,#1c2025);
+  box-shadow:0 1px 0 #ffffff1a inset,0 -2px 0 #00000080 inset,0 2px 3px #000c,0 0 0 1px #000;
+  transition:transform .06s}
+.btn:active{transform:translateY(1px);box-shadow:0 1px 0 #ffffff12 inset,0 1px 2px #000c,0 0 0 1px #000}
+.btn.lit{color:#03161b;text-shadow:0 0 6px #fff8;
+  background:
+    radial-gradient(circle at 50% 40%, #ffffff30 0 1px, transparent 1.4px) 0 0/5px 5px,
+    radial-gradient(70% 90% at 50% 45%, #eaffff 0%, var(--glow2) 28%, var(--glow) 62%, #0a7d93 100%);
+  box-shadow:0 1px 0 #fff8 inset,0 -2px 0 #0006 inset,0 2px 3px #000c,0 0 0 1px #000,0 0 14px 1px #2de2ff55}
+.btn.sm{padding:9px 11px;font-size:12px}
+.btn.ghost{background:transparent;box-shadow:none;color:var(--dim);text-transform:none;letter-spacing:0;font-weight:600}
+.btn.danger{color:#ffb3ba}
+.ico{width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:20px}
+
+/* plates (cards) */
+.plate{position:relative;border-radius:var(--r);padding:14px;
+  background:linear-gradient(160deg,#1b1f24,#121519 60%,#0f1215);
+  box-shadow:0 0 0 1px #000,0 1px 0 #ffffff12 inset,0 8px 18px #0008}
+.plate h3{margin:0 0 10px;font:800 12px/1 system-ui;letter-spacing:.16em;text-transform:uppercase;color:#aeb9c2;text-align:center}
+.screw{position:absolute;width:9px;height:9px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#d5dbe0,#6c757d 55%,#2b3035);box-shadow:0 1px 1px #000}
+.screw::after{content:"";position:absolute;left:1px;right:1px;top:4px;height:1px;background:#1a1d20;transform:rotate(var(--a,20deg))}
+
+/* display behind smoked glass */
+.lcd{position:relative;border-radius:8px;padding:8px 12px;overflow:hidden;
+  background:linear-gradient(#030708,#071114);box-shadow:0 0 0 1px #000,0 0 0 3px #22272d,0 2px 0 3px #0008 inset}
+.lcd::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(170deg,#ffffff14 0%,#ffffff06 30%,transparent 55%),linear-gradient(#0000 70%,#0006)}
+.seg{font:700 30px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--glow2);
+  text-shadow:0 0 2px #fff,0 0 8px var(--glow),0 0 18px #2de2ff88}
+.lcd.warn .seg{color:#ffe0a8;text-shadow:0 0 2px #fff,0 0 8px var(--warn),0 0 18px #ffb34088}
+.lcd.due .seg{color:#ffc2c8;text-shadow:0 0 2px #fff,0 0 8px var(--due),0 0 18px #ff4d5e88}
+.lcdlbl{font:700 10px/1 system-ui;letter-spacing:.14em;color:#5f8f99;text-transform:uppercase;margin-top:4px}
+
+/* list */
+.tools{display:flex;gap:8px;margin:14px 0 10px;flex-wrap:wrap}
+.search{flex:1 1 220px;min-width:0;font:600 16px system-ui;color:var(--ink);padding:12px 14px;border:0;border-radius:10px;
+  background:linear-gradient(#07090b,#0d1013);box-shadow:0 0 0 1px #000,0 1px 0 #ffffff10,0 2px 4px #000 inset;outline:none}
+.search:focus{box-shadow:0 0 0 1px #000,0 0 0 2px #2de2ff55,0 2px 4px #000 inset}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.card{display:flex;gap:12px;align-items:stretch;cursor:pointer;text-decoration:none;color:inherit}
+.thumb{width:92px;flex:none;border-radius:9px;background:#0a0c0e center/cover no-repeat;min-height:112px;
+  box-shadow:0 0 0 1px #000,0 1px 0 #ffffff10 inset;display:grid;place-items:center;color:#3a434b;font-size:34px}
+.cinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.cname{font:800 17px/1.2 system-ui;overflow-wrap:anywhere}
+.csub{color:var(--dim);font-size:13px;line-height:1.3}
+.card .lcd{padding:6px 10px;margin-top:auto}
+.card .seg{font-size:20px}
+.empty{text-align:center;color:var(--dim);padding:50px 10px}
+.empty .seg{font-size:26px;display:block;margin-bottom:12px}
+
+/* detail */
+.hero.none{aspect-ratio:auto;height:120px}
+.hero{width:100%;aspect-ratio:4/3;max-height:52vh;border-radius:12px;background:#0a0c0e center/cover no-repeat;
+  box-shadow:0 0 0 1px #000,0 8px 18px #0009;display:grid;place-items:center;color:#3a434b;font-size:60px}
+.title{margin:14px 0 2px;font:800 26px/1.15 system-ui;overflow-wrap:anywhere}
+.cols{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:760px){.cols{grid-template-columns:1fr 1fr}.span2{grid-column:1/-1}}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0}
+dl.kv dt{color:var(--dim);font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding-top:2px}
+dl.kv dd{margin:0;font-weight:600;overflow-wrap:anywhere;white-space:pre-wrap}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.ph{aspect-ratio:1;border-radius:9px;background:#0a0c0e center/cover;cursor:pointer;position:relative;box-shadow:0 0 0 1px #000}
+.ph span{position:absolute;left:0;right:0;bottom:0;padding:4px 6px;font-size:11px;background:linear-gradient(#0000,#000c);border-radius:0 0 9px 9px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.log li{display:grid;grid-template-columns:92px 1fr auto;gap:10px;padding:10px 2px;border-bottom:1px solid #ffffff0a;align-items:start}
+.log .d{font:700 13px ui-monospace,Menlo,monospace;color:var(--glow2);text-shadow:0 0 6px #2de2ff66}
+.log .t{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.log .x{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* forms */
+form .f{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+form label,.lbl{font:800 11px/1 system-ui;letter-spacing:.12em;text-transform:uppercase;color:#aab5be}
+input,textarea,select{font:600 16px system-ui;color:var(--ink);padding:11px 12px;border:0;border-radius:9px;width:100%;
+  background:linear-gradient(#07090b,#0d1013);box-shadow:0 0 0 1px #000,0 1px 0 #ffffff10,0 2px 4px #000 inset;outline:none}
+input:focus,textarea:focus,select:focus{box-shadow:0 0 0 1px #000,0 0 0 2px #2de2ff55,0 2px 4px #000 inset}
+input[type=date]{color-scheme:dark}
+textarea{min-height:80px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cf{display:grid;grid-template-columns:1fr 1.4fr 44px;gap:8px;margin-bottom:8px}
+
+/* bottom bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(#0b0d10d9,#0b0d10f5);backdrop-filter:blur(8px);border-top:1px solid #000;box-shadow:0 -1px 0 #ffffff0d inset}
+.bar .wrap{display:flex;gap:10px;justify-content:flex-end;padding:0}
+.maker{text-align:right;margin:22px 4px 0;font:800 10px/1 ui-monospace,monospace;letter-spacing:.2em;
+  color:#ffffff38;transform:rotate(-.8deg);pointer-events:none}
+
+/* overlay */
+.ov{position:fixed;inset:0;z-index:50;background:#000e;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+.ov img{flex:1;min-height:0;object-fit:contain;width:100%}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;
+  padding:10px 16px;border-radius:10px;background:#0c1a1e;color:var(--glow2);box-shadow:0 0 0 1px #000,0 0 16px #2de2ff44;font-weight:700}
+.hide{display:none!important}
+.mt{margin-top:14px}
+.muted{color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="wrap hrow">
+  <a href="#/" class="logo" style="text-decoration:none">FR3TL0G<small>GUITAR LOGBOOK</small></a>
+  <span class="sp"></span>
+  <button class="btn ico" id="setBtn" aria-label="Settings" title="Settings">⚙</button>
+</div></header>
+<main class="wrap"><div id="app"></div><div class="maker">SWTDR34MZ</div></main>
+<div class="bar"><div class="wrap" id="bar"></div></div>
+<input type="file" id="filePick" accept="image/*" multiple class="hide">
+<input type="file" id="importPick" accept="application/json,.json" class="hide">
+
+<script>
+"use strict";
+/* ---------- storage (IndexedDB) ---------- */
+const DBN="fr3tl0g", DBV=1;
+let db;
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,DBV);
+  r.onupgradeneeded=()=>{const d=r.result;
+    if(!d.objectStoreNames.contains("guitars"))d.createObjectStore("guitars",{keyPath:"id"});
+    if(!d.objectStoreNames.contains("photos")){const s=d.createObjectStore("photos",{keyPath:"id"});s.createIndex("gid","gid")}};
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function tx(store,mode,fn){return new Promise((res,rej)=>{const t=db.transaction(store,mode);const s=t.objectStore(store);
+  const out=fn(s);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);t.onerror=()=>rej(t.error)})}
+const getAll=s=>tx(s,"readonly",st=>st.getAll());
+const put=(s,v)=>tx(s,"readwrite",st=>st.put(v));
+const del=(s,k)=>tx(s,"readwrite",st=>st.delete(k));
+const photosOf=gid=>tx("photos","readonly",st=>st.index("gid").getAll(gid));
+
+/* ---------- settings ---------- */
+const S={warnDays:90,tech:false,sort:"name"};
+try{Object.assign(S,JSON.parse(localStorage.getItem("fr3tl0g.settings")||"{}"))}catch(e){}
+function saveS(){try{localStorage.setItem("fr3tl0g.settings",JSON.stringify(S))}catch(e){}}
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const days=iso=>iso?Math.floor((new Date(today())-new Date(iso))/864e5):null;
+const fmt=iso=>iso?new Date(iso+"T12:00").toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}):"–";
+const gname=g=>g.name||[g.brand,g.model].filter(Boolean).join(" ")||"Untitled guitar";
+const state=d=>d==null?"":d>=S.warnDays?"due":d>=S.warnDays*.75?"warn":"";
+let urls=[];function blobURL(b){const u=URL.createObjectURL(b);urls.push(u);return u}
+function freeURLs(){urls.forEach(URL.revokeObjectURL);urls=[]}
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),1800)}
+// slight per-element irregularity, stable by id (no two caps sit exactly the same)
+function wob(id){let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))|0;return `transform:rotate(${((h%7)-3)*.12}deg)`}
+
+async function shrink(file,max=1600){
+  try{const bmp=await createImageBitmap(file,{imageOrientation:"from-image"});
+    const k=Math.min(1,max/Math.max(bmp.width,bmp.height));const c=document.createElement("canvas");
+    c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(r,"image/jpeg",.82))}catch(e){return file}}
+
+const FIELDS=[["brand","Brand"],["model","Model"],["year","Year"],["serial","Serial no."],["color","Finish / color"],
+  ["tuning","Tuning"],["scale","Scale length"],["pickups","Pickups"],["electronics","Pots / switch / wiring"],
+  ["action","Action (string height)"],["relief","Neck relief"],["frets","Frets"],["hardware","Bridge / tuners"]];
+const LOGTYPES=["Strings","Setup","Mod","Repair","Electronics","Other"];
+
+/* ---------- data ---------- */
+let G=[];
+async function load(){G=await getAll("guitars")}
+
+/* ---------- routing ---------- */
+window.addEventListener("hashchange",route);
+$("#setBtn").onclick=()=>location.hash="#/settings";
+async function route(){freeURLs();const h=location.hash.slice(2).split("/");window.scrollTo(0,0);
+  if(h[0]==="g"&&h[1])return detail(h[1]);
+  if(h[0]==="edit")return edit(h[1]);
+  if(h[0]==="settings")return settings();
+  return list()}
+
+/* ---------- list ---------- */
+let q="",filt="all";
+async function list(){
+  const owners=[...new Set(G.map(g=>g.owner).filter(Boolean))].sort();
+  const dueN=G.filter(g=>state(days(g.strings?.changed))==="due").length;
+  $("#app").innerHTML=`
+  <div class="tools"><input class="search" id="q" type="search" placeholder="Search: pickups, tuning, 10-46, owner …" value="${esc(q)}">
+   <button class="btn sm" id="sortB">${S.sort==="name"?"A–Z":"String age"}</button></div>
+  <div class="chips">
+   <button class="btn sm ${filt==="all"?"lit":""}" data-f="all">All ${G.length}</button>
+   <button class="btn sm ${filt==="due"?"lit":""}" data-f="due">Strings due ${dueN}</button>
+   ${S.tech?owners.map(o=>`<button class="btn sm ${filt==="o:"+o?"lit":""}" data-f="o:${esc(o)}">${esc(o)}</button>`).join(""):""}
+  </div><div class="grid" id="grid"></div>`;
+  $("#q").oninput=e=>{q=e.target.value;grid()};
+  $("#sortB").onclick=()=>{S.sort=S.sort==="name"?"age":"name";saveS();list()};
+  document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filt=b.dataset.f;list()});
+  bar(`<button class="btn lit" onclick="location.hash='#/edit/new'">+ Add guitar</button>`);
+  grid()}
+async function grid(){
+  const words=q.toLowerCase().split(/\s+/).filter(Boolean);
+  let a=G.filter(g=>{
+    if(filt==="due"&&state(days(g.strings?.changed))!=="due")return false;
+    if(filt.startsWith("o:")&&g.owner!==filt.slice(2))return false;
+    const hay=JSON.stringify([g.name,FIELDS.map(f=>g[f[0]]),g.owner,g.notes,g.strings,g.custom,(g.log||[]).map(l=>l.text)]).toLowerCase();
+    return words.every(w=>hay.includes(w))});
+  a.sort(S.sort==="name"?(x,y)=>gname(x).localeCompare(gname(y)):(x,y)=>(days(y.strings?.changed)??-1)-(days(x.strings?.changed)??-1));
+  const el=$("#grid");
+  if(!G.length){el.outerHTML=`<div class="empty plate"><span class="seg">NO GUITARS YET</span>Add your first guitar: strings, setup, pickups and photos of the wiring.<br>Everything stays on this device.</div>`;return}
+  if(!a.length){el.innerHTML=`<div class="empty">Nothing found.</div>`;return}
+  const covers={};
+  for(const g of a)if(g.coverId){const p=await tx("photos","readonly",s=>s.get(g.coverId));if(p)covers[g.id]=blobURL(p.blob)}
+  el.innerHTML=a.map(g=>{const d=days(g.strings?.changed),st=state(d);
+    return `<a class="plate card" href="#/g/${g.id}">
+     <div class="thumb" style="${covers[g.id]?`background-image:url(${covers[g.id]})`:""}">${covers[g.id]?"":"🎸"}</div>
+     <div class="cinfo"><div class="cname">${esc(gname(g))}</div>
+      <div class="csub">${esc([g.name&&[g.brand,g.model].filter(Boolean).join(" "),g.tuning,g.strings?.gauge].filter(Boolean).join(" · "))}${S.tech&&g.owner?`<br>👤 ${esc(g.owner)}`:""}</div>
+      <div class="lcd ${st}"><div class="seg">${d==null?"--":d}<small style="font-size:12px"> ${d==null?"":"DAYS"}</small></div><div class="lcdlbl">strings ${d==null?"not logged":"since "+fmt(g.strings.changed)}</div></div>
+     </div></a>`}).join("")}
+
+/* ---------- detail ---------- */
+async function detail(id){
+  const g=G.find(x=>x.id===id);if(!g){location.hash="#/";return}
+  const ph=(await photosOf(id)).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  const cover=ph.find(p=>p.id===g.coverId);
+  const d=days(g.strings?.changed),st=state(d);
+  const kv=[...FIELDS.filter(f=>g[f[0]]).map(f=>[f[1],g[f[0]]]),...(g.custom||[]).filter(c=>c.k||c.v).map(c=>[c.k,c.v])];
+  const log=(g.log||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
+  $("#app").innerHTML=`
+  <div class="mt"></div>
+  <div class="hero ${cover?"":"none"}" style="${cover?`background-image:url(${blobURL(cover.blob)})`:""}">${cover?"":"🎸"}</div>
+  <h1 class="title">${esc(gname(g))}</h1>
+  ${S.tech&&g.owner?`<div class="muted">👤 ${esc(g.owner)}</div>`:""}
+  <div class="cols mt">
+   <section class="plate" style="${wob(id+"s")}"><i class="screw" style="left:7px;top:7px;--a:35deg"></i><i class="screw" style="right:7px;top:7px;--a:-10deg"></i>
+    <h3>Strings</h3>
+    <div class="lcd ${st}"><div class="seg">${d==null?"--":d} <small style="font-size:13px">${d==null?"":"DAYS"}</small></div>
+     <div class="lcdlbl">${esc(g.strings?.gauge||"gauge ?")} · ${esc(g.strings?.brand||"brand ?")} · ${d==null?"not logged":fmt(g.strings.changed)}</div></div>
+    <div class="row mt"><button class="btn lit" id="strNow">Strings changed today</button></div>
+   </section>
+   <section class="plate"><i class="screw" style="right:7px;bottom:7px;--a:80deg"></i>
+    <h3>Specs</h3>
+    ${kv.length?`<dl class="kv">${kv.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`:`<div class="muted">No specs yet – tap Edit.</div>`}
+    ${g.notes?`<div class="lbl mt">Notes</div><div style="white-space:pre-wrap;margin-top:6px">${esc(g.notes)}</div>`:""}
+   </section>
+   <section class="plate span2"><i class="screw" style="left:7px;top:7px;--a:-40deg"></i>
+    <h3>Photos · wiring & electronics</h3>
+    <div class="photos">${ph.map(p=>`<div class="ph" data-p="${p.id}" style="background-image:url(${blobURL(p.blob)})">${p.note||p.date?`<span>${esc(p.note||fmt(p.date))}</span>`:""}</div>`).join("")}</div>
+    <div class="row mt"><button class="btn" id="addPh">+ Add photos</button></div>
+   </section>
+   <section class="plate span2"><i class="screw" style="right:7px;top:7px;--a:15deg"></i>
+    <h3>Logbook</h3>
+    <form id="logF" class="row" style="align-items:stretch">
+     <input type="date" name="date" value="${today()}" style="flex:0 0 150px">
+     <select name="type" style="flex:0 0 140px">${LOGTYPES.map(t=>`<option>${t}</option>`).join("")}</select>
+     <input name="text" placeholder="What was done?" style="flex:1 1 200px" required>
+     <button class="btn">Add</button></form>
+    <ul class="log mt">${log.map(l=>`<li><span class="d">${esc(l.date)}</span><div><div class="t">${esc(l.type)}</div><div class="x">${esc(l.text)}</div></div>
+      <button class="btn ghost sm" data-dl="${l.id}" aria-label="Delete entry">✕</button></li>`).join("")||`<li class="muted" style="display:block">Nothing logged yet.</li>`}</ul>
+   </section>
+  </div>`;
+  bar(`<button class="btn" onclick="location.hash='#/'">← Back</button><span class="sp"></span><button class="btn" onclick="location.hash='#/edit/${id}'">Edit</button>`);
+  $("#strNow").onclick=async()=>{g.strings={...(g.strings||{}),changed:today()};
+    (g.log=g.log||[]).push({id:uid(),date:today(),type:"Strings",text:["New strings",g.strings.brand,g.strings.gauge].filter(Boolean).join(" · ")});
+    await put("guitars",g);toast("Strings logged");detail(id)};
+  $("#logF").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
+    (g.log=g.log||[]).push({id:uid(),date:f.get("date")||today(),type:f.get("type"),text:f.get("text").trim()});
+    if(f.get("type")==="Strings"&&f.get("date")>(g.strings?.changed||""))g.strings={...(g.strings||{}),changed:f.get("date")};
+    await put("guitars",g);detail(id)};
+  document.querySelectorAll("[data-dl]").forEach(b=>b.onclick=async()=>{if(!confirmDo("Delete this log entry?"))return;
+    g.log=g.log.filter(l=>l.id!==b.dataset.dl);await put("guitars",g);detail(id)});
+  $("#addPh").onclick=()=>pickPhotos(async files=>{for(const f of files){const p={id:uid(),gid:id,date:today(),note:"",blob:await shrink(f)};await put("photos",p);
+      if(!g.coverId){g.coverId=p.id;await put("guitars",g)}}toast(files.length+" photo(s) added");detail(id)});
+  document.querySelectorAll("[data-p]").forEach(el=>el.onclick=()=>viewer(g,ph.find(p=>p.id===el.dataset.p)))}
+
+function confirmDo(t){return window.confirm(t)}
+function pickPhotos(cb){const i=$("#filePick");i.value="";i.onchange=()=>i.files.length&&cb([...i.files]);i.click()}
+
+function viewer(g,p){
+  const o=document.createElement("div");o.className="ov";const u=URL.createObjectURL(p.blob);
+  o.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn" data-a="x">✕ Close</button><span class="sp" style="flex:1"></span>
+   <button class="btn ${g.coverId===p.id?"lit":""}" data-a="c">Cover</button><button class="btn danger" data-a="d">Delete</button></div>
+   <img src="${u}" alt="">
+   <div class="row" style="margin-top:10px"><input value="${esc(p.note)}" placeholder="Note, e.g. wiring before the pickup swap" style="flex:1 1 200px">
+   <input type="date" value="${esc(p.date||"")}" style="flex:0 0 150px"><button class="btn lit" data-a="s">Save</button></div>`;
+  document.body.append(o);
+  const close=()=>{URL.revokeObjectURL(u);o.remove()};
+  o.addEventListener("click",async e=>{const a=e.target.dataset.a;if(!a)return;
+    if(a==="x")return close();
+    if(a==="c"){g.coverId=p.id;await put("guitars",g);close();detail(g.id)}
+    if(a==="d"){if(!confirmDo("Delete this photo?"))return;await del("photos",p.id);if(g.coverId===p.id){g.coverId=null;await put("guitars",g)}close();detail(g.id)}
+    if(a==="s"){const [n,dt]=o.querySelectorAll("input");p.note=n.value.trim();p.date=dt.value;await put("photos",p);close();detail(g.id)}})}
+
+/* ---------- edit ---------- */
+function edit(id){
+  const isNew=id==="new";const g=isNew?{id:uid(),strings:{},custom:[],log:[]}:G.find(x=>x.id===id);
+  if(!g){location.hash="#/";return}
+  const keys=[...new Set(G.flatMap(x=>(x.custom||[]).map(c=>c.k)).filter(Boolean))];
+  const inp=(k,l,v,extra="")=>`<div class="f"><label for="f_${k}">${l}</label><input id="f_${k}" name="${k}" value="${esc(v)}" ${extra}></div>`;
+  $("#app").innerHTML=`<form id="ef" class="mt" autocomplete="off">
+   <section class="plate"><h3>${isNew?"New guitar":"Edit guitar"}</h3>
+    ${inp("name","Nickname (optional)",g.name,'placeholder="e.g. Black Strat"')}
+    <div class="two">${inp("brand","Brand",g.brand)}${inp("model","Model",g.model)}</div>
+    <div class="two">${inp("year","Year",g.year,'inputmode="numeric"')}${inp("serial","Serial no.",g.serial)}</div>
+    ${inp("owner",S.tech?"Owner / customer":"Owner (optional)",g.owner,'list="ownersL"')}
+    <datalist id="ownersL">${[...new Set(G.map(x=>x.owner).filter(Boolean))].map(o=>`<option value="${esc(o)}">`).join("")}</datalist>
+   </section>
+   <section class="plate mt"><h3>Strings</h3>
+    <div class="two">${inp("s_gauge","Gauge",g.strings?.gauge,'placeholder="10-46"')}${inp("s_brand","Brand",g.strings?.brand,'placeholder="e.g. Ernie Ball"')}</div>
+    ${inp("s_changed","Last changed",g.strings?.changed,'type="date"')}
+   </section>
+   <section class="plate mt"><h3>Specs</h3>
+    ${FIELDS.slice(4).map(([k,l])=>inp(k,l,g[k])).join("")}
+    <div class="lbl" style="margin:6px 0 8px">Own fields</div>
+    <div id="cfs">${(g.custom||[]).map(c=>cfRow(c.k,c.v)).join("")}</div>
+    <datalist id="keysL">${keys.map(k=>`<option value="${esc(k)}">`).join("")}</datalist>
+    <button type="button" class="btn sm" id="addCf">+ Field</button>
+    <div class="f mt"><label for="f_notes">Notes</label><textarea id="f_notes" name="notes">${esc(g.notes)}</textarea></div>
+   </section>
+   ${isNew?"":`<div class="row mt"><button type="button" class="btn danger" id="delG">Delete guitar</button></div>`}
+  </form>`;
+  $("#addCf").onclick=()=>$("#cfs").insertAdjacentHTML("beforeend",cfRow("",""));
+  $("#cfs").onclick=e=>{if(e.target.dataset.rm!=null)e.target.closest(".cf").remove()};
+  const save=async()=>{const f=new FormData($("#ef"));
+    for(const [k] of FIELDS)g[k]=(f.get(k)||"").trim();
+    g.name=(f.get("name")||"").trim();g.owner=(f.get("owner")||"").trim();g.notes=(f.get("notes")||"").trim();
+    g.strings={gauge:f.get("s_gauge").trim(),brand:f.get("s_brand").trim(),changed:f.get("s_changed")};
+    g.custom=[...document.querySelectorAll(".cf")].map(r=>({k:r.children[0].value.trim(),v:r.children[1].value.trim()})).filter(c=>c.k||c.v);
+    await put("guitars",g);await load();location.hash="#/g/"+g.id};
+  $("#ef").onsubmit=e=>{e.preventDefault();save()};
+  if(!isNew)$("#delG").onclick=async()=>{if(!confirmDo(`Delete "${gname(g)}" with all photos and log entries?`))return;
+    for(const p of await photosOf(g.id))await del("photos",p.id);await del("guitars",g.id);await load();location.hash="#/"};
+  bar(`<button class="btn" onclick="history.back()">Cancel</button><span class="sp"></span><button class="btn lit" id="saveB">Save</button>`);
+  $("#saveB").onclick=save}
+function cfRow(k,v){return `<div class="cf"><input value="${esc(k)}" placeholder="Field, e.g. Nut" list="keysL"><input value="${esc(v)}" placeholder="Value, e.g. bone"><button type="button" class="btn sm" data-rm aria-label="Remove field">✕</button></div>`}
+
+/* ---------- settings ---------- */
+function settings(){
+  $("#app").innerHTML=`<section class="plate mt"><h3>Settings</h3>
+   <div class="f" style="display:flex;flex-direction:column;gap:6px"><span class="lbl">Strings due after (days)</span>
+    <input id="wd" type="number" min="7" max="730" value="${S.warnDays}" inputmode="numeric" style="max-width:140px"></div>
+   <div class="row mt"><button class="btn ${S.tech?"lit":""}" id="techB">Tech mode ${S.tech?"ON":"OFF"}</button>
+    <span class="muted">Group guitars by owner / customer.</span></div>
+  </section>
+  <section class="plate mt"><h3>Backup</h3>
+   <p class="muted" style="margin-top:0">Everything is stored on this device only. Export a backup now and then – it includes all photos.</p>
+   <div class="row"><button class="btn" id="expB">Export backup</button><button class="btn" id="impB">Import backup</button></div>
+  </section>
+  <section class="plate mt"><h3>About</h3>
+   <p class="muted" style="margin:0">FR3TL0G by SWTDR34MZ · free · works offline. Install it: browser menu → “Add to Home Screen”.<br>
+   <a href="https://swtdr34mz-afk.github.io" target="_blank" rel="noopener">swtdr34mz-afk.github.io</a></p>
+  </section>`;
+  $("#wd").onchange=e=>{S.warnDays=Math.max(7,Math.min(730,+e.target.value||90));saveS()};
+  $("#techB").onclick=()=>{S.tech=!S.tech;saveS();settings()};
+  $("#expB").onclick=exportAll;
+  $("#impB").onclick=()=>{const i=$("#importPick");i.value="";i.onchange=()=>i.files[0]&&importAll(i.files[0]);i.click()};
+  bar(`<button class="btn" onclick="location.hash='#/'">← Back</button>`)}
+const b2d=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+async function exportAll(){
+  const ph=await getAll("photos");const out={app:"FR3TL0G",version:1,date:today(),guitars:await getAll("guitars"),
+    photos:await Promise.all(ph.map(async p=>({...p,blob:undefined,data:await b2d(p.blob)})))};
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:"application/json"}));
+  a.download=`fr3tl0g-backup-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function importAll(file){
+  try{const j=JSON.parse(await file.text());if(j.app!=="FR3TL0G")throw 0;
+    for(const g of j.guitars||[])await put("guitars",g);
+    for(const p of j.photos||[]){const blob=await (await fetch(p.data)).blob();const {data,...rest}=p;await put("photos",{...rest,blob})}
+    await load();toast(`Imported ${j.guitars.length} guitars`);location.hash="#/"}
+  catch(e){toast("Not a FR3TL0G backup")}}
+
+function bar(h){$("#bar").innerHTML=h.replace('<span class="sp"></span>','<span style="flex:1"></span>')}
+
+/* ---------- start ---------- */
+(async()=>{db=await openDB();await load();
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+  route()})();
+</script>
+</body>
+</html>

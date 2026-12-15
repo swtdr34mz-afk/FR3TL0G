@@ -134,6 +134,16 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 1px #000,0 0 0 2px #2de
 input[type=date]{color-scheme:dark}
 textarea{min-height:80px;resize:vertical}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.two{grid-template-columns:1fr;gap:0}}
+.combo{position:relative}
+.combo input{padding-right:50px}
+.combo .dd{position:absolute;right:4px;top:4px;bottom:4px;width:42px;padding:0;font-size:15px;border-radius:7px}
+.menu{position:absolute;left:0;right:0;top:calc(100% + 4px);max-height:290px;overflow:auto;z-index:30;border-radius:10px;
+  background:linear-gradient(#11151a,#0b0e11);box-shadow:0 0 0 1px #000,0 0 0 2px #2de2ff33,0 12px 24px #000c;overscroll-behavior:contain}
+.menu div{padding:12px 14px;font-weight:600;border-bottom:1px solid #ffffff08;cursor:pointer}
+.menu div b{color:var(--glow2);font-weight:800}
+.menu div:hover,.menu div:active{background:#2de2ff1f}
+.menu .none{color:var(--dim);cursor:default}
 .cf{display:grid;grid-template-columns:1fr 1.4fr 44px;gap:8px;margin-bottom:8px}
 
 /* bottom bar */
@@ -164,6 +174,7 @@ textarea{min-height:80px;resize:vertical}
 <input type="file" id="filePick" accept="image/*" multiple class="hide">
 <input type="file" id="importPick" accept="application/json,.json" class="hide">
 
+<script src="catalog.js"></script>
 <script>
 "use strict";
 /* ---------- storage (IndexedDB) ---------- */
@@ -348,8 +359,7 @@ function edit(id){
     ${inp("name","Nickname (optional)",g.name,'placeholder="e.g. Black Strat"')}
     <div class="two">${inp("brand","Brand",g.brand)}${inp("model","Model",g.model)}</div>
     <div class="two">${inp("year","Year",g.year,'inputmode="numeric"')}${inp("serial","Serial no.",g.serial)}</div>
-    ${inp("owner",S.tech?"Owner / customer":"Owner (optional)",g.owner,'list="ownersL"')}
-    <datalist id="ownersL">${[...new Set(G.map(x=>x.owner).filter(Boolean))].map(o=>`<option value="${esc(o)}">`).join("")}</datalist>
+    ${inp("owner",S.tech?"Owner / customer":"Owner (optional)",g.owner)}
    </section>
    <section class="plate mt"><h3>Strings</h3>
     <div class="two">${inp("s_gauge","Gauge",g.strings?.gauge,'placeholder="10-46"')}${inp("s_brand","Brand",g.strings?.brand,'placeholder="e.g. Ernie Ball"')}</div>
@@ -365,6 +375,7 @@ function edit(id){
    </section>
    ${isNew?"":`<div class="row mt"><button type="button" class="btn danger" id="delG">Delete guitar</button></div>`}
   </form>`;
+  wireCombos();
   $("#addCf").onclick=()=>$("#cfs").insertAdjacentHTML("beforeend",cfRow("",""));
   $("#cfs").onclick=e=>{if(e.target.dataset.rm!=null)e.target.closest(".cf").remove()};
   const save=async()=>{const f=new FormData($("#ef"));
@@ -378,6 +389,47 @@ function edit(id){
     for(const p of await photosOf(g.id))await del("photos",p.id);await del("guitars",g.id);await load();location.hash="#/"};
   bar(`<button class="btn" onclick="history.back()">Cancel</button><span class="sp"></span><button class="btn lit" id="saveB">Save</button>`);
   $("#saveB").onclick=save}
+/* ---------- dropdowns (pick from the list or type freely) ---------- */
+const CAT=window.CATALOG||{guitars:{},stringBrands:{},gauges:[],tunings:[],scales:[],pickups:{}};
+const flat=o=>Object.entries(o).flatMap(([b,m])=>m.length?m.map(x=>b+" "+x):[b]);
+const used=k=>G.map(g=>k.startsWith("s_")?g.strings?.[k.slice(2)]:g[k]).filter(Boolean);
+const uniq=a=>[...new Set(a)];
+function brandKey(v){v=v.trim().toLowerCase();return Object.keys(CAT.guitars).find(b=>b.toLowerCase()===v)}
+function wireCombos(){
+  const src={
+    brand:()=>uniq([...used("brand"),...Object.keys(CAT.guitars)]).sort((a,b)=>a.localeCompare(b)),
+    model:()=>{const b=brandKey($("#f_brand").value);const own=G.filter(g=>!b||brandKey(g.brand||"")===b).map(g=>g.model).filter(Boolean);
+      return uniq([...own,...(b?CAT.guitars[b]:flat(CAT.guitars))])},
+    owner:()=>uniq(used("owner")).sort(),
+    tuning:()=>uniq([...CAT.tunings,...used("tuning")]),
+    scale:()=>uniq([...CAT.scales,...used("scale")]),
+    pickups:()=>uniq([...used("pickups"),...flat(CAT.pickups)]),
+    s_brand:()=>uniq([...used("s_brand"),...flat(CAT.stringBrands)]),
+    s_gauge:()=>uniq([...CAT.gauges,...used("s_gauge")])};
+  for(const k in src){const i=$("#f_"+k);if(i)combo(i,src[k])}
+}
+let openMenu=null;
+function combo(input,opts){
+  const w=document.createElement("div");w.className="combo";input.replaceWith(w);w.append(input);input.setAttribute("autocomplete","off");
+  const b=document.createElement("button");b.type="button";b.className="btn dd";b.textContent="▾";b.setAttribute("aria-label","Show list");w.append(b);
+  let m=null;
+  const close=()=>{if(m){m.remove();m=null;openMenu=null}};
+  const show=(all)=>{if(openMenu&&openMenu!==close)openMenu();openMenu=close;
+    const q=all?"":input.value.trim().toLowerCase();
+    const words=q.split(/\s+/).filter(Boolean);
+    const list=opts().filter(o=>words.every(x=>o.toLowerCase().includes(x))).slice(0,250);
+    if(!m){m=document.createElement("div");m.className="menu";w.append(m)}
+    m.innerHTML=list.length?list.map(o=>`<div data-v="${esc(o)}">${hl(o,words)}</div>`).join(""):`<div class="none">No match – just type it in</div>`};
+  m=null;
+  b.addEventListener("mousedown",e=>e.preventDefault());
+  b.onclick=()=>{if(m)close();else{show(true);input.focus()}};
+  input.addEventListener("input",()=>show(false));
+  input.addEventListener("focus",()=>{if(!m)show(!input.value)});
+  input.addEventListener("blur",()=>setTimeout(close,150));
+  w.addEventListener("mousedown",e=>{if(e.target.closest(".menu"))e.preventDefault()});
+  w.addEventListener("click",e=>{const d=e.target.closest("[data-v]");if(!d)return;input.value=d.dataset.v;close();
+    input.dispatchEvent(new Event("change",{bubbles:true}));input.blur()})}
+function hl(o,words){let h=esc(o);for(const x of words){if(!x)continue;h=h.replace(new RegExp("("+x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig"),"<b>$1</b>")}return h}
 function cfRow(k,v){return `<div class="cf"><input value="${esc(k)}" placeholder="Field, e.g. Nut" list="keysL"><input value="${esc(v)}" placeholder="Value, e.g. bone"><button type="button" class="btn sm" data-rm aria-label="Remove field">✕</button></div>`}
 
 /* ---------- settings ---------- */

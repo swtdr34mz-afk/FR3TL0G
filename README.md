@@ -11,7 +11,7 @@ A free logbook for all your guitars – for players with many guitars and for gu
 - Search and filter across everything
 - Works offline, installable on the phone ("Add to Home Screen"); data stays on your device, backup via export
 
-**Open:** https://swtdr34mz-afk.github.io/fr3tl0g/
+**Open:** https://swtdr34mz-afk.github.io/FR3TL0G/
 
 ## Unreleased
 - First version
